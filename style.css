@@ -274,10 +274,13 @@ a {
   display: none;
 }
 
-.product-grid {
+.products {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .product-card {
@@ -339,6 +342,22 @@ a {
   color: var(--green);
   font-size: 13px;
   font-weight: 700;
+}
+
+.product-add-button {
+  margin-top: 16px;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--green);
+  color: #fffdf7;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.product-add-button:hover {
+  background: #385840;
 }
 
 .about-strip {
@@ -420,7 +439,7 @@ a {
     padding: 68px 8%;
   }
 
-  .product-grid {
+  .products {
     gap: 14px;
   }
 
@@ -480,7 +499,7 @@ a {
     font-size: 10px;
   }
 
-  .product-grid {
+  .products {
     grid-template-columns: 1fr;
     gap: 16px;
   }

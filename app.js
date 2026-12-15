@@ -1,5 +1,5 @@
-const productGrid = document.querySelector("#product-grid");
-const productStatus = document.querySelector("#product-status");
+const productsList = document.querySelector("#products");
+const message = document.querySelector("#message");
 
 const productArtwork = {
   P01: { image: "./images/mug_photo.jpg", background: "#e9e3d7" },
@@ -12,7 +12,7 @@ function createProductCard(product) {
     icon: "✳",
     background: "#e9eee4",
   };
-  const card = document.createElement("article");
+  const card = document.createElement("li");
   card.className = "product-card";
 
   const art = document.createElement("div");
@@ -48,7 +48,12 @@ function createProductCard(product) {
   price.className = "product-price";
   price.textContent = `${product.price.toLocaleString("ko-KR")}원`;
 
-  info.append(id, name, price);
+  const addButton = document.createElement("button");
+  addButton.className = "product-add-button";
+  addButton.type = "button";
+  addButton.textContent = `${product.name} 담기`;
+
+  info.append(id, name, price, addButton);
   card.append(art, info);
   return card;
 }
@@ -57,22 +62,27 @@ async function showProducts() {
   try {
     const response = await fetch(new URL("./products.json", import.meta.url));
     if (!response.ok) {
-      throw new Error(`상품 목록을 불러오지 못했습니다. (${response.status})`);
+      message.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
+      return;
     }
 
     const products = await response.json();
     if (!Array.isArray(products)) {
-      throw new Error("상품 목록 형식이 올바르지 않습니다.");
+      message.textContent = "상품 데이터 형식이 올바르지 않습니다.";
+      return;
     }
 
-    productGrid.replaceChildren(...products.map(createProductCard));
-    productStatus.textContent = products.length
-      ? ""
-      : "현재 준비된 상품이 없습니다.";
+    const validProducts = products.filter(
+      (product) =>
+        product !== null &&
+        Number.isInteger(product.price) &&
+        product.price >= 0,
+    );
+    productsList.replaceChildren(...validProducts.map(createProductCard));
+    message.textContent = validProducts.length ? "" : "등록된 상품이 없습니다.";
   } catch (error) {
     console.error("상품을 불러오지 못했습니다.", error);
-    productStatus.textContent =
-      "상품을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    message.textContent = "상품 데이터를 불러오지 못했습니다.";
   }
 }
 
