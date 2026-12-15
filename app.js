@@ -10,9 +10,9 @@ const summaryElement = document.querySelector("#summary");
 const state = { cart: [], productsById: new Map() };
 
 const productArtwork = {
-  P01: { image: "./images/mug_photo.jpg", background: "#e9e3d7" },
-  P02: { image: "./images/pouch_photo.jpg", background: "#e4eadf" },
-  P03: { image: "./images/note_photo.jpg", background: "#eee5dc" },
+  P01: { background: "#e9e3d7" },
+  P02: { background: "#e4eadf" },
+  P03: { background: "#eee5dc" },
 };
 
 function createProductCard(product) {
@@ -27,10 +27,10 @@ function createProductCard(product) {
   art.className = "product-art";
   art.style.setProperty("--product-background", artwork.background);
 
-  if (artwork.image) {
+  if (product.image) {
     const image = document.createElement("img");
     image.className = "product-image";
-    image.src = artwork.image;
+    image.src = new URL(product.image, import.meta.url).href;
     image.alt = `${product.name} 상품 사진`;
     art.append(image);
   } else {
