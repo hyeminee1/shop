@@ -33,6 +33,7 @@
         <a href="#best">BEST</a>
         <a href="#gift">GIFT</a>
         <a href="#about">ABOUT</a>
+        <a href="#login" id="auth-nav-link">LOGIN</a>
       </nav>
       <div class="header-actions">
         <button class="header-icon-button" id="search-toggle" type="button" aria-label="상품 검색">
@@ -251,6 +252,155 @@
         <p class="wishlist-empty" id="wishlist-empty" hidden>찜한 상품이 없습니다.</p>
         <a class="button-link wishlist-shop-link" id="wishlist-shop-link" href="#shop" hidden>상품 둘러보기</a>
         <ul id="wishlist-products" class="products" aria-label="찜한 상품 목록"></ul>
+      </section>
+
+      <section class="page-view auth-view" id="signup-view" data-page-view="signup" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">JOIN BARAME</p>
+          <h1>회원가입</h1>
+          <p>바람상점과 함께 일상의 작은 취향을 찾아보세요.</p>
+        </header>
+        <p class="auth-config-warning" id="signup-config-warning" role="status"></p>
+        <form class="auth-form" id="signup-form" novalidate>
+          <label for="signup-email">이메일</label>
+          <input id="signup-email" type="email" autocomplete="email" required>
+          <label for="signup-password">비밀번호</label>
+          <input
+            id="signup-password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <label for="signup-password-confirm">비밀번호 확인</label>
+          <input
+            id="signup-password-confirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <p class="auth-message" id="signup-message" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">회원가입</button>
+          <p class="auth-alternate">이미 계정이 있나요? <a href="#login">로그인</a></p>
+        </form>
+      </section>
+
+      <section class="page-view auth-view" id="login-view" data-page-view="login" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">WELCOME BACK</p>
+          <h1>로그인</h1>
+          <p>계정에 로그인해 바람상점의 상품을 둘러보세요.</p>
+        </header>
+        <p class="auth-config-warning" id="login-config-warning" role="status"></p>
+        <form class="auth-form" id="login-form" novalidate>
+          <label for="login-email">이메일</label>
+          <input id="login-email" type="email" autocomplete="email" required>
+          <label for="login-password">비밀번호</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+          <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">로그인</button>
+          <button class="auth-secondary" id="password-reset-button" type="button">
+            비밀번호 재설정 이메일 보내기
+          </button>
+          <p class="auth-alternate">아직 계정이 없나요? <a href="#signup">회원가입</a></p>
+        </form>
+      </section>
+
+      <section
+        class="page-view auth-view"
+        id="reset-password-view"
+        data-page-view="reset-password"
+        hidden
+      >
+        <header class="page-heading">
+          <p class="eyebrow">RESET PASSWORD</p>
+          <h1>새 비밀번호 설정</h1>
+          <p>이메일로 받은 링크를 통해 새 비밀번호를 등록하세요.</p>
+        </header>
+        <p class="auth-config-warning" id="reset-config-warning" role="status"></p>
+        <form class="auth-form" id="reset-password-form" novalidate>
+          <label for="reset-password">새 비밀번호</label>
+          <input
+            id="reset-password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <label for="reset-password-confirm">새 비밀번호 확인</label>
+          <input
+            id="reset-password-confirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <p
+            class="auth-message"
+            id="reset-password-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <button class="auth-submit" type="submit">비밀번호 변경</button>
+        </form>
+      </section>
+
+      <section class="page-view auth-view" id="account-view" data-page-view="account" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">MY BARAME</p>
+          <h1>마이페이지</h1>
+        </header>
+        <div class="account-panel">
+          <p>로그인한 계정</p>
+          <p class="account-email" id="account-email"></p>
+          <p class="account-storage-note">
+            회원별 장바구니와 찜 목록은 Supabase 계정에 저장됩니다.
+          </p>
+          <button class="auth-secondary" id="shopping-data-retry-button" type="button" hidden>
+            회원 데이터를 다시 불러오기
+          </button>
+          <div class="account-links">
+            <a class="button-link" href="#cart">장바구니 보기</a>
+            <a class="button-link" href="#wishlist">찜한 상품 보기</a>
+          </div>
+          <p class="auth-message" id="account-message" role="status" aria-live="polite"></p>
+          <section
+            class="local-data-migration"
+            id="local-data-migration"
+            aria-labelledby="local-data-migration-title"
+            hidden
+          >
+            <h2 id="local-data-migration-title">이전 데이터 가져오기</h2>
+            <p>
+              선택한 데이터만 현재 계정에 병합합니다. Supabase에 이미 있는 상품은
+              기존 수량을 유지하며, 원본 localStorage 데이터는 삭제하지 않습니다.
+            </p>
+            <label id="member-migration-option" hidden>
+              <input id="member-migration-checkbox" type="checkbox">
+              <span id="member-migration-description"></span>
+            </label>
+            <label id="guest-migration-option" hidden>
+              <input id="guest-migration-checkbox" type="checkbox">
+              <span id="guest-migration-description"></span>
+            </label>
+            <p
+              class="migration-message"
+              id="migration-message"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <div class="migration-actions">
+              <button class="auth-submit" id="migrate-data-button" type="button" disabled>
+                선택한 데이터 가져오기
+              </button>
+              <button class="auth-secondary" id="dismiss-migration-button" type="button">
+                이전하지 않기
+              </button>
+            </div>
+          </section>
+          <button class="auth-secondary" id="signout-button" type="button">로그아웃</button>
+        </div>
       </section>
     </main>
 

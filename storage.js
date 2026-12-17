@@ -3,6 +3,22 @@ import { isValidQuantity } from "./cart.js";
 export const STORAGE_KEY = "baram-cart";
 export const WISHLIST_STORAGE_KEY = "baram-wishlist";
 
+export function createUserScopedStorage(storage, userId) {
+  if (typeof userId !== "string" || !userId.trim()) {
+    return storage;
+  }
+
+  const suffix = `:user:${encodeURIComponent(userId)}`;
+  return {
+    getItem(key) {
+      return storage.getItem(`${key}${suffix}`);
+    },
+    setItem(key, value) {
+      storage.setItem(`${key}${suffix}`, value);
+    },
+  };
+}
+
 export function saveCart(storage, cart) {
   storage.setItem(STORAGE_KEY, JSON.stringify(cart));
 }

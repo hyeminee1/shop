@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  createUserScopedStorage,
   loadCart,
   loadWishlist,
   saveCart,
@@ -110,4 +111,35 @@ test("잘못된 찜 목록 JSON은 비우고 경고", () => {
     productIds: [],
     warning: "저장된 찜 목록을 읽지 못해 비웠습니다.",
   });
+});
+
+test("비회원과 회원별 장바구니·찜 목록을 분리하고 기존 데이터를 보존", () => {
+  const storage = fakeStorage();
+  saveCart(storage, [{ productId: "P01", quantity: 2 }]);
+  saveWishlist(storage, ["P01"]);
+
+  const memberStorage = createUserScopedStorage(storage, "member-1");
+  assert.deepEqual(loadCart(memberStorage, products).cart, []);
+  assert.deepEqual(loadWishlist(memberStorage, products).productIds, []);
+
+  saveCart(memberStorage, [{ productId: "P02", quantity: 1 }]);
+  saveWishlist(memberStorage, ["P03"]);
+
+  assert.deepEqual(loadCart(storage, products).cart, [
+    { productId: "P01", quantity: 2 },
+  ]);
+  assert.deepEqual(loadWishlist(storage, products).productIds, ["P01"]);
+  assert.deepEqual(
+    loadCart(createUserScopedStorage(storage, "member-1"), products).cart,
+    [{ productId: "P02", quantity: 1 }],
+  );
+  assert.deepEqual(
+    loadWishlist(createUserScopedStorage(storage, "member-1"), products)
+      .productIds,
+    ["P03"],
+  );
+  assert.deepEqual(
+    loadCart(createUserScopedStorage(storage, "member-2"), products).cart,
+    [],
+  );
 });
