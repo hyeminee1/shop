@@ -42,7 +42,7 @@ const catalogSlots = {
   gift: document.querySelector("#gift-catalog-slot"),
 };
 const state = { cart: [], products: [], productsById: new Map() };
-const heroImagePath = null;
+const heroImagePath = "images/main-banner.png";
 let currentRoute = { page: "home", slug: "all" };
 let focusSearchAfterRoute = false;
 
@@ -91,7 +91,7 @@ const lifestyleCollections = [
     title: "1인 가구",
     description: "작은 공간에서도 편리하게 사용하는 생활소품",
     productIds: ["P01", "P03"],
-    imagePath: null,
+    imagePath: "images/lifestyle-single.png",
     imageAlt: "작은 원룸의 정돈된 책상과 생활소품",
     pendingNote: "데스크 소품은 상품 준비 중입니다.",
   },
@@ -100,7 +100,7 @@ const lifestyleCollections = [
     title: "대학생",
     description: "공부와 캠퍼스 생활에 필요한 실용적인 아이템",
     productIds: ["P03", "P02"],
-    imagePath: null,
+    imagePath: "images/lifestyle-student.png",
     imageAlt: "캠퍼스 생활에 어울리는 노트와 에코백",
   },
   {
@@ -108,7 +108,7 @@ const lifestyleCollections = [
     title: "직장인",
     description: "업무 공간과 출퇴근 일상을 위한 아이템",
     productIds: ["P01", "P02"],
-    imagePath: null,
+    imagePath: "images/lifestyle-office.png",
     imageAlt: "노트북, 머그컵, 문구가 놓인 업무 공간",
     pendingNote: "데스크 소품은 상품 준비 중입니다.",
   },
@@ -117,7 +117,7 @@ const lifestyleCollections = [
     title: "홈카페",
     description: "집에서도 특별한 시간을 즐기기 위한 아이템",
     productIds: ["P01"],
-    imagePath: null,
+    imagePath: "images/lifestyle-homecafe.jpg",
     imageAlt: "햇살이 들어오는 테이블과 커피잔",
     pendingNote: "컵받침과 트레이는 상품 준비 중입니다.",
   },
@@ -346,19 +346,25 @@ function createCollectionCard(collection, productsById, type) {
       : "collection-art category-art";
   const imagePath =
     type === "lifestyle" ? collection.imagePath : products[0]?.image;
-  if (imagePath) {
-    const image = document.createElement("img");
-    image.src = new URL(imagePath, import.meta.url).href;
-    image.alt =
-      type === "lifestyle" ? collection.imageAlt : `${products[0].name} 상품 사진`;
-    artwork.append(image);
-  } else {
+  const placeholderText =
+    type === "lifestyle" ? "사진 준비 중" : "이미지 준비 중";
+  const showPlaceholder = () => {
     const placeholder = document.createElement("span");
     placeholder.className = "collection-placeholder";
-    placeholder.textContent =
-      type === "lifestyle" ? "사진 준비 중" : "이미지 준비 중";
+    placeholder.textContent = placeholderText;
     placeholder.setAttribute("aria-hidden", "true");
-    artwork.append(placeholder);
+    artwork.replaceChildren(placeholder);
+  };
+
+  if (imagePath) {
+    const image = document.createElement("img");
+    image.alt =
+      type === "lifestyle" ? collection.imageAlt : `${products[0].name} 상품 사진`;
+    image.addEventListener("error", showPlaceholder, { once: true });
+    artwork.append(image);
+    image.src = new URL(imagePath, import.meta.url).href;
+  } else {
+    showPlaceholder();
   }
 
   const content = document.createElement("div");
@@ -611,14 +617,25 @@ function renderRoute() {
 }
 
 function renderHeroImage() {
+  const showPlaceholder = () => {
+    const placeholder = document.createElement("span");
+    placeholder.className = "hero-image-placeholder";
+    placeholder.textContent = "메인 사진 준비 중";
+    heroImage.classList.add("is-unavailable");
+    heroImage.setAttribute("aria-label", "메인 배너 사진 준비 중");
+    heroImage.replaceChildren(placeholder);
+  };
+
   if (!heroImagePath) {
+    showPlaceholder();
     return;
   }
 
   const image = document.createElement("img");
-  image.src = new URL(heroImagePath, import.meta.url).href;
   image.alt = "따뜻한 실내의 라이프스타일 사진";
+  image.addEventListener("error", showPlaceholder, { once: true });
   heroImage.replaceChildren(image);
+  image.src = new URL(heroImagePath, import.meta.url).href;
   heroImage.setAttribute("aria-label", image.alt);
 }
 

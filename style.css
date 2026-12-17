@@ -273,6 +273,24 @@ a {
   object-position: center center;
 }
 
+.hero-image.is-unavailable {
+  display: grid;
+  place-items: center;
+  background: var(--paper-soft);
+}
+
+.hero-image.is-unavailable::after {
+  display: none;
+}
+
+.hero-image-placeholder {
+  padding: 12px 18px;
+  background: rgb(250 247 242 / 82%);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
 .products-section {
   padding: 82px 8% 96px;
   background: var(--paper);
@@ -509,6 +527,11 @@ a {
   place-items: center;
   overflow: hidden;
   background: var(--paper-soft);
+}
+
+.lifestyle-art {
+  min-height: 0;
+  aspect-ratio: 4 / 5;
 }
 
 .collection-art img {
@@ -798,8 +821,9 @@ a {
   }
 
   .hero h1 {
-    font-size: clamp(24px, 3.5vw, 28px);
-    line-height: 1.35;
+    font-size: 24px;
+    letter-spacing: 0;
+    line-height: 1.4;
   }
 
   .hero-image {
@@ -1024,11 +1048,6 @@ a {
     padding: 34px 7% 42px;
   }
 
-  .hero h1 {
-    font-size: clamp(24px, 7vw, 28px);
-    line-height: 1.35;
-  }
-
   .hero-image {
     position: relative;
     order: 0;
@@ -1129,12 +1148,6 @@ a {
 
   .hero-copy {
     padding: 32px 7% 40px;
-  }
-
-  .hero h1 {
-    max-width: none;
-    font-size: clamp(24px, 7vw, 28px);
-    line-height: 1.35;
   }
 
   .hero-image {
