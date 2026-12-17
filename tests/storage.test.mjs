@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { saveCart, loadCart, STORAGE_KEY } from "../storage.js";
+import {
+  loadCart,
+  loadWishlist,
+  saveCart,
+  saveWishlist,
+  STORAGE_KEY,
+  toggleWishlistItem,
+  WISHLIST_STORAGE_KEY,
+} from "../storage.js";
 
 const products = [
   { id: "P01", name: "머그컵", price: 12000 },
@@ -62,5 +70,44 @@ test("없는 상품 ID와 잘못된 수량만 빼고 복원", () => {
   assert.deepEqual(loadCart(storage, products), {
     cart: [{ productId: "P01", quantity: 2 }],
     warning: "일부 항목이 올바르지 않아 제외했습니다.",
+  });
+});
+
+test("찜 목록은 상품 ID만 저장하고 복원", () => {
+  const storage = fakeStorage();
+  saveWishlist(storage, ["P01", "P03"]);
+
+  assert.equal(storage.getItem(WISHLIST_STORAGE_KEY), '["P01","P03"]');
+  assert.deepEqual(loadWishlist(storage, products), {
+    productIds: ["P01", "P03"],
+    warning: null,
+  });
+});
+
+test("없는 상품과 중복 ID는 찜 목록에서 제외", () => {
+  const storage = fakeStorage();
+  storage.setItem(WISHLIST_STORAGE_KEY, '["P01","P99","P01",2]');
+
+  assert.deepEqual(loadWishlist(storage, products), {
+    productIds: ["P01"],
+    warning: "일부 찜 항목이 올바르지 않아 제외했습니다.",
+  });
+});
+
+test("찜 추가와 취소는 기존 ID 목록을 변경하지 않음", () => {
+  const original = ["P01"];
+
+  assert.deepEqual(toggleWishlistItem(original, "P02"), ["P01", "P02"]);
+  assert.deepEqual(toggleWishlistItem(original, "P01"), []);
+  assert.deepEqual(original, ["P01"]);
+});
+
+test("잘못된 찜 목록 JSON은 비우고 경고", () => {
+  const storage = fakeStorage();
+  storage.setItem(WISHLIST_STORAGE_KEY, '["P01"');
+
+  assert.deepEqual(loadWishlist(storage, products), {
+    productIds: [],
+    warning: "저장된 찜 목록을 읽지 못해 비웠습니다.",
   });
 });
