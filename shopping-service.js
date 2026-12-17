@@ -146,6 +146,32 @@ export function createShoppingService(client) {
     assertResponse(response);
   }
 
+  async function clearCart(userId) {
+    assertUserId(userId);
+    const activeClient = getClient();
+    const response = await activeClient
+      .from("cart_items")
+      .delete()
+      .eq("user_id", userId)
+      .select("product_id");
+    assertResponse(response);
+    if (!Array.isArray(response.data)) {
+      throw new TypeError("장바구니 삭제 결과를 확인할 수 없습니다.");
+    }
+
+    const remaining = await activeClient
+      .from("cart_items")
+      .select("product_id")
+      .eq("user_id", userId);
+    assertResponse(remaining);
+    if (!Array.isArray(remaining.data)) {
+      throw new TypeError("장바구니 상태를 확인할 수 없습니다.");
+    }
+    if (remaining.data.length) {
+      throw new Error("장바구니 항목이 모두 삭제되지 않았습니다.");
+    }
+  }
+
   async function saveWishlistItems(userId, productIds) {
     assertUserId(userId);
     if (!productIds.length) {
@@ -185,6 +211,7 @@ export function createShoppingService(client) {
   return {
     importItems,
     load,
+    clearCart,
     removeCartItem,
     removeWishlistItem,
     saveCartItems,

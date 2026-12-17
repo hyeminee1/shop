@@ -111,6 +111,36 @@ test("찜 삭제도 현재 회원과 상품 ID로 제한", async () => {
   );
 });
 
+test("주문 완료 후 장바구니 비우기는 현재 회원의 행만 삭제", async () => {
+  const client = mockClient();
+  await createShoppingService(client).clearCart("user-a");
+
+  assert.equal(client.calls[0].table, "cart_items");
+  assert.deepEqual(client.calls[0].operations, [
+    ["delete"],
+    ["eq", "user_id", "user-a"],
+    ["select", "product_id"],
+  ]);
+  assert.deepEqual(client.calls[1].operations, [
+    ["select", "product_id"],
+    ["eq", "user_id", "user-a"],
+  ]);
+});
+
+test("장바구니 삭제 후 회원 행이 남으면 초기화 성공으로 처리하지 않음", async () => {
+  const client = mockClient({
+    cart_items: {
+      data: [{ product_id: "P01" }],
+      error: null,
+    },
+  });
+
+  await assert.rejects(
+    createShoppingService(client).clearCart("user-a"),
+    /모두 삭제되지 않았습니다/,
+  );
+});
+
 test("Supabase 오류는 빈 결과로 바꾸지 않고 호출자에게 전달", async () => {
   const dbError = new Error("permission denied");
   const client = mockClient({
