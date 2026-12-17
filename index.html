@@ -350,21 +350,106 @@
         <header class="page-heading">
           <p class="eyebrow">MY BARAME</p>
           <h1>마이페이지</h1>
+          <p>바람상점에서의 나의 쇼핑 정보를 확인하세요.</p>
         </header>
         <div class="account-panel">
-          <p>로그인한 계정</p>
-          <p class="account-email" id="account-email"></p>
-          <p class="account-storage-note">
-            회원별 장바구니와 찜 목록은 Supabase 계정에 저장됩니다.
-          </p>
-          <button class="auth-secondary" id="shopping-data-retry-button" type="button" hidden>
+          <section class="account-member-card" aria-labelledby="account-member-title">
+            <div class="account-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path>
+              </svg>
+            </div>
+            <div class="account-member-details">
+              <p class="eyebrow" id="account-member-title">MY ACCOUNT</p>
+              <p class="account-email" id="account-email"></p>
+              <p class="account-joined">
+                가입일 <time id="account-created-at"></time>
+              </p>
+            </div>
+            <div class="account-member-actions">
+              <button
+                class="auth-secondary"
+                id="account-password-reset-button"
+                type="button"
+              >
+                비밀번호 재설정
+              </button>
+              <button class="auth-secondary" id="signout-button" type="button">
+                로그아웃
+              </button>
+            </div>
+          </section>
+
+          <section class="account-dashboard-section" aria-labelledby="account-shopping-title">
+            <header class="account-section-heading">
+              <p class="eyebrow">MY SHOPPING</p>
+              <h2 id="account-shopping-title">나의 쇼핑</h2>
+            </header>
+            <div class="account-card-grid">
+              <a class="account-feature-card" href="#cart">
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3.5 4.5h2l2.1 10.1a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 1.9-1.4l1.7-6.1H6.3"></path>
+                    <circle cx="10" cy="19.3" r="1"></circle>
+                    <circle cx="17.1" cy="19.3" r="1"></circle>
+                  </svg>
+                </span>
+                <span class="account-card-title">장바구니</span>
+                <span class="account-card-count">
+                  <strong id="account-cart-count">—</strong>개 상품
+                </span>
+                <span class="account-card-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="account-feature-card" href="#wishlist">
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M20.2 8.7c0 5.2-8.2 10.1-8.2 10.1S3.8 13.9 3.8 8.7a4.2 4.2 0 0 1 8.2-1.3 4.2 4.2 0 0 1 8.2 1.3Z"></path>
+                  </svg>
+                </span>
+                <span class="account-card-title">찜한 상품</span>
+                <span class="account-card-count">
+                  <strong id="account-wishlist-count">—</strong>개 상품
+                </span>
+                <span class="account-card-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="account-dashboard-section" aria-labelledby="account-orders-title">
+            <header class="account-section-heading">
+              <p class="eyebrow">ORDER CARE</p>
+              <h2 id="account-orders-title">주문 관리</h2>
+            </header>
+            <div class="account-card-grid">
+              <button class="account-feature-card is-coming-soon" type="button" disabled>
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 3.8h8l4 4V20H6z"></path>
+                    <path d="M14 3.8V8h4M9 12h6M9 15.5h6"></path>
+                  </svg>
+                </span>
+                <span class="account-card-title">주문 내역</span>
+                <span class="account-card-status">준비 중</span>
+              </button>
+              <button class="account-feature-card is-coming-soon" type="button" disabled>
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"></path>
+                    <circle cx="7" cy="19" r="1.5"></circle>
+                    <circle cx="18" cy="19" r="1.5"></circle>
+                  </svg>
+                </span>
+                <span class="account-card-title">배송 조회</span>
+                <span class="account-card-status">준비 중</span>
+              </button>
+            </div>
+          </section>
+
+          <p class="auth-message" id="account-message" role="status" aria-live="polite"></p>
+          <button class="auth-secondary account-retry-button" id="shopping-data-retry-button" type="button" hidden>
             회원 데이터를 다시 불러오기
           </button>
-          <div class="account-links">
-            <a class="button-link" href="#cart">장바구니 보기</a>
-            <a class="button-link" href="#wishlist">찜한 상품 보기</a>
-          </div>
-          <p class="auth-message" id="account-message" role="status" aria-live="polite"></p>
           <section
             class="local-data-migration"
             id="local-data-migration"
@@ -399,7 +484,6 @@
               </button>
             </div>
           </section>
-          <button class="auth-secondary" id="signout-button" type="button">로그아웃</button>
         </div>
       </section>
     </main>

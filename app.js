@@ -64,7 +64,13 @@ const resetPasswordInput = document.querySelector("#reset-password");
 const resetPasswordConfirm = document.querySelector("#reset-password-confirm");
 const resetPasswordMessage = document.querySelector("#reset-password-message");
 const accountEmail = document.querySelector("#account-email");
+const accountCreatedAt = document.querySelector("#account-created-at");
+const accountCartCount = document.querySelector("#account-cart-count");
+const accountWishlistCount = document.querySelector("#account-wishlist-count");
 const accountMessage = document.querySelector("#account-message");
+const accountPasswordResetButton = document.querySelector(
+  "#account-password-reset-button",
+);
 const signoutButton = document.querySelector("#signout-button");
 const shoppingDataRetryButton = document.querySelector("#shopping-data-retry-button");
 const localDataMigration = document.querySelector("#local-data-migration");
@@ -273,6 +279,49 @@ function updateAuthNavigation() {
   authNavLink.textContent = signedIn ? "MY PAGE" : "LOGIN";
 }
 
+function renderAccountShoppingCounts() {
+  const cartItemCount = state.cart.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
+  const wishlistItemCount = state.wishlist.filter((productId) =>
+    state.productsById.has(productId),
+  ).length;
+
+  accountCartCount.textContent = state.user
+    ? memberCartReady
+      ? String(cartItemCount)
+      : "—"
+    : String(cartItemCount);
+  accountWishlistCount.textContent = state.user
+    ? memberWishlistReady
+      ? String(wishlistItemCount)
+      : "—"
+    : String(wishlistItemCount);
+}
+
+function renderAccountMemberDetails() {
+  accountEmail.textContent = state.user?.email ?? "";
+  const createdAt = state.user?.created_at
+    ? new Date(state.user.created_at)
+    : null;
+  const validCreatedAt =
+    createdAt && Number.isFinite(createdAt.getTime()) ? createdAt : null;
+  accountCreatedAt.textContent = validCreatedAt
+    ? new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(validCreatedAt)
+    : "확인할 수 없습니다.";
+  if (validCreatedAt) {
+    accountCreatedAt.dateTime = validCreatedAt.toISOString();
+  } else {
+    accountCreatedAt.removeAttribute("datetime");
+  }
+  renderAccountShoppingCounts();
+}
+
 function updateAuthConfigurationWarnings() {
   const warning = getAuthUnavailableMessage();
   for (const element of authConfigWarnings) {
@@ -430,7 +479,7 @@ async function setCurrentUser(user) {
   const previousUserId = state.user?.id ?? null;
   const nextUserId = user?.id ?? null;
   state.user = user;
-  accountEmail.textContent = user?.email ?? "";
+  renderAccountMemberDetails();
   updateAuthNavigation();
 
   if (previousUserId === nextUserId) {
@@ -741,6 +790,31 @@ passwordResetButton.addEventListener("click", async () => {
   }
 });
 
+accountPasswordResetButton.addEventListener("click", async () => {
+  accountMessage.textContent = "";
+  const email = state.user?.email;
+  if (!email) {
+    accountMessage.textContent =
+      "로그인한 계정의 이메일을 확인할 수 없습니다. 다시 로그인해 주세요.";
+    return;
+  }
+
+  accountPasswordResetButton.disabled = true;
+  try {
+    await sendPasswordReset(email, authRedirectUrl("reset-password"));
+    accountMessage.textContent =
+      "비밀번호 재설정 안내를 보냈습니다. 이메일을 확인해 주세요.";
+  } catch (error) {
+    console.error("계정 비밀번호 재설정 이메일 요청에 실패했습니다.", error);
+    accountMessage.textContent = getAuthErrorMessage(
+      error,
+      "비밀번호 재설정 이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    );
+  } finally {
+    accountPasswordResetButton.disabled = false;
+  }
+});
+
 resetPasswordForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   resetPasswordMessage.textContent = "";
@@ -1014,6 +1088,7 @@ function renderCart() {
   cartPageSummary.textContent = summaryText;
   renderCartList(cartList);
   renderCartList(cartPageList);
+  renderAccountShoppingCounts();
 }
 
 function renderWishlist() {
@@ -1028,6 +1103,7 @@ function renderWishlist() {
   wishlistProducts.replaceChildren(
     ...products.map((product) => createProductCard(product, false)),
   );
+  renderAccountShoppingCounts();
 }
 
 function updateWishlist(productId) {
