@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterProducts } from "../search.js";
+import { filterProducts, filterProductsByIds } from "../search.js";
 
 const products = [
   { id: "P01", name: "머그컵", price: 12000 },
@@ -27,4 +27,15 @@ test("검색 후에도 원본은 그대로라 검색어를 지우면 전체 복�
   assert.equal(filterProducts(products, "머그").length, 1);
   assert.equal(filterProducts(products, "").length, 3);
   assert.equal(products.length, 3);
+});
+
+test("선택한 카테고리 상품만 기존 순서로 표시", () => {
+  assert.deepEqual(
+    filterProductsByIds(products, ["P03", "P01"]),
+    [products[0], products[2]],
+  );
+});
+
+test("상품이 없는 카테고리는 빈 목록", () => {
+  assert.deepEqual(filterProductsByIds(products, []), []);
 });

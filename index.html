@@ -11,63 +11,213 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="wordmark" href="#" aria-label="바람상점 홈">바람상점<span>˚</span></a>
-      <nav class="main-nav" aria-label="주요 메뉴">
-        <a href="#products">상품</a>
-        <a href="#about">상점 이야기</a>
+      <button
+        class="menu-toggle"
+        id="menu-toggle"
+        type="button"
+        aria-controls="main-nav"
+        aria-expanded="false"
+        aria-label="메뉴 열기"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="wordmark" href="#home" aria-label="바람상점 홈">바람상점<span>˚</span></a>
+      <nav class="main-nav" id="main-nav" aria-label="주요 메뉴">
+        <a href="#home">HOME</a>
+        <a href="#shop">SHOP</a>
+        <a href="#category/all">CATEGORY</a>
+        <a href="#lifestyle">LIFESTYLE</a>
+        <a href="#new">NEW</a>
+        <a href="#best">BEST</a>
+        <a href="#gift">GIFT</a>
+        <a href="#about">ABOUT</a>
       </nav>
-      <a class="header-link" href="#products">둘러보기 <span aria-hidden="true">↗</span></a>
+      <div class="header-actions">
+        <button class="header-icon-button" id="search-toggle" type="button" aria-label="상품 검색">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+            <path d="m15.5 15.5 4.2 4.2"></path>
+          </svg>
+        </button>
+        <button
+          class="header-icon-button cart-toggle"
+          id="cart-toggle"
+          type="button"
+          aria-label="장바구니, 0개 상품"
+          aria-haspopup="dialog"
+          aria-controls="cart-dialog"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 4.5h2l2.1 10.1a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 1.9-1.4l1.7-6.1H6.3"></path>
+            <circle cx="10" cy="19.3" r="1"></circle>
+            <circle cx="17.1" cy="19.3" r="1"></circle>
+          </svg>
+          <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+        </button>
+      </div>
     </header>
 
+    <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+      <div class="cart-dialog-heading">
+        <h2 id="cart-title">장바구니</h2>
+        <button class="cart-close" id="cart-close" type="button" aria-label="장바구니 닫기">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="cart-message" id="cart-message" role="status" aria-live="polite"></p>
+      <ul id="cart" class="cart-list"></ul>
+      <p id="summary" class="cart-summary"></p>
+    </dialog>
+
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-mark"></span> SMALL THINGS, GOOD DAYS</p>
-          <h1 id="hero-title">바람상점</h1>
-          <p class="hero-description">
-            가벼운 바람처럼,<br>
-            일상에 기분 좋은 순간을 더해요.
-          </p>
-          <a class="button-link" href="#products">오늘의 물건 만나기 <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="sun"></span>
-          <span class="art-leaf art-leaf-one"></span>
-          <span class="art-leaf art-leaf-two"></span>
-          <span class="art-caption">a little breeze<br>for your day</span>
-          <span class="art-orbit"></span>
-        </div>
-        <span class="hero-side-note" aria-hidden="true">MADE FOR SLOW DAYS · 2026</span>
-      </section>
-
-      <section class="products-section" id="products-section" aria-labelledby="products-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">GOOD THINGS, PICKED FOR YOU</p>
-            <h2 id="products-title">오늘의 작은 발견</h2>
+      <section class="page-view home-view" id="home-view" data-page-view="home">
+        <section class="hero" id="home" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-mark"></span> A WARMER EVERYDAY</p>
+            <h1 id="hero-title">당신의 일상에 스며드는 작은 취향</h1>
+            <p class="hero-description">
+              평범한 하루를 조금 더 특별하게.<br>
+              당신의 공간과 일상에 어울리는<br>
+              라이프스타일 아이템을 만나보세요.
+            </p>
+            <a class="button-link" href="#shop">SHOP NOW</a>
           </div>
-          <p class="section-note">오래 곁에 두고 싶은<br>다정한 물건들을 모았어요.</p>
+          <div class="hero-image" id="hero-image" role="img" aria-label="메인 라이프스타일 사진 준비 중">
+            <span class="hero-image-placeholder">메인 사진 준비 중</span>
+          </div>
+        </section>
+
+        <section class="collection-section" id="category" aria-labelledby="category-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SHOP BY CATEGORY</p>
+              <h2 id="category-title">카테고리별로 둘러보기</h2>
+            </div>
+            <p class="section-note">마음에 드는 카테고리에서<br>오늘의 물건을 찾아보세요.</p>
+          </div>
+          <ul class="collection-grid category-grid" id="category-cards" aria-label="상품 카테고리"></ul>
+        </section>
+
+        <div id="home-lifestyle-slot">
+          <section
+            class="collection-section lifestyle-section"
+            id="lifestyle-section"
+            aria-labelledby="lifestyle-title"
+          >
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">FIND YOUR EVERYDAY</p>
+                <h2 id="lifestyle-title">SHOP BY LIFESTYLE</h2>
+              </div>
+              <p class="section-note">당신의 생활방식에 어울리는<br>아이템을 찾아보세요.</p>
+            </div>
+            <ul
+              class="collection-grid lifestyle-grid"
+              id="lifestyle-cards"
+              aria-label="라이프스타일별 상품"
+            ></ul>
+          </section>
         </div>
-        <label for="search">상품명 검색</label>
-        <input id="search" type="search" autocomplete="off">
-        <button id="reset" type="button">검색 초기화</button>
-        <p id="message" class="product-status" role="status" aria-live="polite">상품을 불러오는 중입니다.</p>
-        <p id="count"></p>
-        <ul id="products" class="products" aria-label="상품 목록"></ul>
-        <h2>장바구니</h2>
-        <ul id="cart"></ul>
-        <p id="summary"></p>
+
+        <section class="products-section home-products" aria-labelledby="products-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">GOOD THINGS, PICKED FOR YOU</p>
+              <h2 id="products-title">오늘의 작은 발견</h2>
+            </div>
+            <p class="section-note">오래 곁에 두고 싶은<br>다정한 물건들을 모았어요.</p>
+          </div>
+          <div id="home-catalog-slot">
+            <section class="catalog-area" id="catalog-area" aria-label="상품 목록">
+              <div class="catalog-tools">
+                <label for="search">상품명 검색</label>
+                <input id="search" type="search" autocomplete="off">
+                <button id="reset" type="button">검색 초기화</button>
+              </div>
+              <p id="route-notice" class="route-notice" hidden></p>
+              <p id="message" class="product-status" role="status" aria-live="polite">
+                상품을 불러오는 중입니다.
+              </p>
+              <p id="count" class="product-count"></p>
+              <ul id="products" class="products" aria-label="상품 목록"></ul>
+            </section>
+          </div>
+        </section>
       </section>
 
-      <section class="about-strip" id="about">
-        <span class="about-star" aria-hidden="true">✳</span>
-        <p>작은 물건 하나가<br><strong>오늘의 기분을 바꿀 수 있으니까.</strong></p>
-        <span class="about-note">WITH CARE, FROM 바람상점</span>
+      <section class="page-view catalog-view" id="shop-view" data-page-view="shop" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">SHOP</p>
+          <h1>전체 상품</h1>
+          <p>바람상점의 물건을 모두 만나보세요.</p>
+        </header>
+        <div class="catalog-slot" id="shop-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="category-view" data-page-view="category" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">CATEGORY</p>
+          <h1 id="category-page-title">전체 상품</h1>
+        </header>
+        <div class="category-layout">
+          <nav class="category-sidebar" id="category-sidebar" aria-label="카테고리 필터">
+            <a href="#category/all" data-category="all">전체 상품</a>
+            <a href="#category/mug" data-category="mug">머그컵</a>
+            <a href="#category/bag" data-category="bag">에코백 및 가방</a>
+            <a href="#category/stationery" data-category="stationery">노트 및 문구</a>
+            <a href="#category/desk" data-category="desk">데스크 소품</a>
+            <a href="#category/living" data-category="living">생활소품</a>
+          </nav>
+          <div class="catalog-slot" id="category-catalog-slot"></div>
+        </div>
+      </section>
+
+      <section class="page-view lifestyle-view" id="lifestyle-view" data-page-view="lifestyle" hidden>
+        <div id="lifestyle-page-slot"></div>
+        <div class="catalog-slot" id="lifestyle-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="new-view" data-page-view="new" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">NEW ARRIVALS</p>
+          <h1>NEW</h1>
+        </header>
+        <div class="catalog-slot" id="new-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="best-view" data-page-view="best" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">EDITOR'S PICK</p>
+          <h1>EDITOR'S PICK</h1>
+        </header>
+        <div class="catalog-slot" id="best-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="gift-view" data-page-view="gift" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">GIFT FOR YOU</p>
+          <h1>GIFT</h1>
+        </header>
+        <div class="catalog-slot" id="gift-catalog-slot"></div>
+      </section>
+
+      <section class="page-view about-view" id="about-view" data-page-view="about" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">ABOUT</p>
+          <h1>바람상점</h1>
+        </header>
+        <section class="about-strip" id="about">
+          <span class="about-star" aria-hidden="true">✳</span>
+          <p>작은 물건 하나가<br><strong>오늘의 기분을 바꿀 수 있으니까.</strong></p>
+          <span class="about-note">WITH CARE, FROM 바람상점</span>
+        </section>
       </section>
     </main>
 
     <footer class="site-footer">
-      <a class="wordmark footer-wordmark" href="#">바람상점<span>˚</span></a>
+      <a class="wordmark footer-wordmark" href="#home">바람상점<span>˚</span></a>
       <p>당신의 일상에 작은 바람을.</p>
       <span>© 2026 BARAME STORE</span>
     </footer>

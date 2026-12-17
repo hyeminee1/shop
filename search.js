@@ -12,3 +12,8 @@ export function filterProducts(products, text) {
     product.name.toLowerCase().includes(query),
   );
 }
+
+export function filterProductsByIds(products, productIds) {
+  const allowedIds = new Set(productIds);
+  return products.filter((product) => allowedIds.has(product.id));
+}
