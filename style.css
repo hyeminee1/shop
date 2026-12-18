@@ -546,6 +546,41 @@ a {
   object-fit: contain;
 }
 
+.category-art {
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.category-art img,
+.category-art .collection-placeholder {
+  display: none;
+}
+
+.category-grid > .collection-card:nth-child(1) .category-art {
+  background-image: url("./images/category_1.jpg");
+  background-position: center 65%;
+}
+
+.category-grid > .collection-card:nth-child(2) .category-art {
+  background-image: url("./images/category_2.jpg");
+  background-position: center 35%;
+}
+
+.category-grid > .collection-card:nth-child(3) .category-art {
+  background-image: url("./images/category_3.jpg");
+  background-position: center 55%;
+}
+
+.category-grid > .collection-card:nth-child(4) .category-art {
+  background-image: url("./images/category_4.jpg");
+  background-position: center bottom;
+}
+
+.category-grid > .collection-card:nth-child(5) .category-art {
+  background-image: url("./images/category_5.jpg");
+  background-position: center 55%;
+}
+
 .lifestyle-art img {
   object-fit: cover;
 }
