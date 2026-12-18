@@ -175,6 +175,7 @@ export function createOrderService(client) {
     if (
       !result ||
       typeof result.created_order_id !== "string" ||
+      !result.created_order_id ||
       typeof result.created_order_number !== "string" ||
       !result.created_order_number
     ) {

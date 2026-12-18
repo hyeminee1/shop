@@ -12,10 +12,14 @@ import {
 } from "./cart.js";
 import {
   createUserScopedStorage,
+  loadPendingOrderGuard as loadStoredPendingOrderGuard,
   loadCart,
   loadWishlist,
+  matchesPendingOrderCart,
+  removePendingOrderGuard as removeStoredPendingOrderGuard,
   saveCart,
   saveWishlist,
+  savePendingOrderGuard as saveStoredPendingOrderGuard,
   STORAGE_KEY,
   toggleWishlistItem,
   WISHLIST_STORAGE_KEY,
@@ -48,6 +52,9 @@ const cartPageMessage = document.querySelector("#cart-page-message");
 const checkoutForm = document.querySelector("#checkout-form");
 const checkoutEmpty = document.querySelector("#checkout-empty");
 const checkoutMessage = document.querySelector("#checkout-message");
+const checkoutExistingOrderLink = document.querySelector(
+  "#checkout-existing-order-link",
+);
 const checkoutAccountEmail = document.querySelector("#checkout-account-email");
 const checkoutBuyerName = document.querySelector("#checkout-buyer-name");
 const checkoutRecipientName = document.querySelector("#checkout-recipient-name");
@@ -77,6 +84,14 @@ const orderDetailSubtotal = document.querySelector("#order-detail-subtotal");
 const orderDetailShipping = document.querySelector("#order-detail-shipping");
 const orderDetailTotal = document.querySelector("#order-detail-total");
 const orderCompleteNumber = document.querySelector("#order-complete-number");
+const orderCompleteContent = document.querySelector("#order-complete-content");
+const orderCompleteDate = document.querySelector("#order-complete-date");
+const orderCompletePayment = document.querySelector("#order-complete-payment");
+const orderCompleteStatus = document.querySelector("#order-complete-status");
+const orderCompleteItems = document.querySelector("#order-complete-items");
+const orderCompleteSubtotal = document.querySelector("#order-complete-subtotal");
+const orderCompleteShipping = document.querySelector("#order-complete-shipping");
+const orderCompleteTotal = document.querySelector("#order-complete-total");
 const orderCompleteMessage = document.querySelector("#order-complete-message");
 const cartCount = document.querySelector("#cart-count");
 const cartToggle = document.querySelector("#cart-toggle");
@@ -172,14 +187,18 @@ let cartMutationQueue = Promise.resolve();
 let wishlistMutationQueue = Promise.resolve();
 let checkoutSubmitting = false;
 let orderViewGeneration = 0;
-let lastCreatedOrder = null;
-let lastCreatedOrderUserId = null;
+let pendingSavedOrderGuard = null;
 let lastOrderCartClearWarning = "";
 const ORDER_STATUS_LABELS = {
   received: "주문 접수",
   preparing: "상품 준비 중",
   shipping: "배송 중",
   delivered: "배송 완료",
+};
+const ORDER_PAYMENT_LABELS = {
+  virtual_card: "가상 카드",
+  virtual_transfer: "가상 계좌이체",
+  virtual_mobile: "가상 휴대폰 결제",
 };
 const ORDER_STATUS_STEPS = Object.keys(ORDER_STATUS_LABELS);
 const heroImagePath = "images/main-banner.png";
@@ -543,10 +562,10 @@ async function setCurrentUser(user) {
   ordersMessage.textContent = "";
   orderDetailContent.hidden = true;
   orderDetailMessage.textContent = "";
+  orderCompleteContent.hidden = true;
   orderCompleteNumber.textContent = "";
   orderCompleteMessage.textContent = "";
-  lastCreatedOrder = null;
-  lastCreatedOrderUserId = null;
+  pendingSavedOrderGuard = null;
   lastOrderCartClearWarning = "";
 
   const generation = ++userChangeGeneration;
@@ -961,6 +980,16 @@ checkoutForm.addEventListener("submit", async (event) => {
     renderCheckoutPage();
     return;
   }
+  const pendingOrderBlockMessage = getPendingOrderBlockMessage(
+    state.user.id,
+    state.cart,
+  );
+  if (pendingOrderBlockMessage) {
+    checkoutMessage.textContent = pendingOrderBlockMessage;
+    checkoutExistingOrderLink.hidden = false;
+    checkoutSubmit.disabled = true;
+    return;
+  }
   if (!checkoutForm.reportValidity()) {
     return;
   }
@@ -1000,47 +1029,73 @@ checkoutForm.addEventListener("submit", async (event) => {
 
   checkoutSubmitting = true;
   checkoutSubmit.disabled = true;
-  checkoutMessage.textContent = "가상 주문을 저장하고 있습니다.";
+  checkoutExistingOrderLink.hidden = true;
+  checkoutSubmit.textContent = "주문 처리 중...";
+  checkoutMessage.textContent = "주문을 저장하고 가상 결제를 처리하고 있습니다.";
   try {
-    const order = await orderService.createDemoOrder(payload);
-    if (state.user?.id !== userId) {
+    let order;
+    try {
+      order = await orderService.createDemoOrder(payload);
+    } catch (error) {
+      console.error("가상 주문 저장에 실패했습니다.", error);
+      if (state.user?.id === userId) {
+        checkoutMessage.textContent =
+          "주문을 저장하지 못했습니다. 장바구니와 입력 내용은 유지되어 있습니다. 잠시 후 다시 시도해 주세요.";
+      }
       return;
     }
 
-    lastCreatedOrder = order;
-    lastCreatedOrderUserId = userId;
+    const guardSaved = savePendingOrderGuard(
+      userId,
+      order.id,
+      payload.p_items.map((item) => ({
+        productId: item.product_id,
+        quantity: item.quantity,
+      })),
+    );
     lastOrderCartClearWarning = "";
+    let cartCleared = false;
     try {
       await shoppingService.clearCart(userId);
-      if (state.user?.id !== userId) {
-        return;
+      cartCleared = true;
+      if (state.user?.id === userId) {
+        state.cart = [];
+        memberCartReady = true;
+        renderCart();
       }
-      state.cart = [];
-      memberCartReady = true;
-      renderCart();
     } catch (error) {
       console.error("주문 후 장바구니를 비우지 못했습니다.", error);
+      lastOrderCartClearWarning = guardSaved
+        ? "주문은 저장되었지만 장바구니를 비우지 못했습니다. 주문 내역에서 주문을 확인해 주세요."
+        : "주문은 저장되었지만 장바구니와 중복 방지 정보를 저장하지 못했습니다. 중복 주문을 막기 위해 다시 주문하지 말고 주문 내역을 확인해 주세요.";
+    }
+
+    if (cartCleared && !clearPendingOrderGuard(userId)) {
       lastOrderCartClearWarning =
-        "주문은 저장되었지만 장바구니를 비우지 못했습니다. 장바구니를 확인해 주세요.";
-      if (state.user?.id === userId) {
-        await loadAuthenticatedShoppingData(userId, userChangeGeneration);
-      }
+        "주문은 저장되고 장바구니도 비웠지만 중복 주문 방지 정보를 정리하지 못했습니다.";
     }
 
     if (state.user?.id !== userId) {
       return;
     }
+
     checkoutForm.reset();
     navigateToRoute(`order-complete/${encodeURIComponent(order.id)}`);
-  } catch (error) {
-    console.error("가상 주문 저장에 실패했습니다.", error);
-    if (state.user?.id === userId) {
-      checkoutMessage.textContent =
-        "주문을 저장하지 못했습니다. 장바구니는 유지되어 있습니다. 잠시 후 다시 시도해 주세요.";
-    }
   } finally {
     checkoutSubmitting = false;
+    checkoutSubmit.textContent = "주문 및 가상 결제하기";
     checkoutSubmit.disabled = false;
+    if (currentRoute.page === "checkout" && state.user?.id === userId) {
+      const pendingOrderBlockMessage = getPendingOrderBlockMessage(
+        userId,
+        state.cart,
+      );
+      if (pendingOrderBlockMessage) {
+        checkoutMessage.textContent = pendingOrderBlockMessage;
+        checkoutExistingOrderLink.hidden = false;
+        checkoutSubmit.disabled = true;
+      }
+    }
   }
 });
 
@@ -1307,6 +1362,69 @@ function formatOrderDate(value) {
   }).format(new Date(value));
 }
 
+function readPendingOrderGuard(userId) {
+  if (pendingSavedOrderGuard?.userId === userId) {
+    return pendingSavedOrderGuard;
+  }
+
+  const guard = loadStoredPendingOrderGuard(
+    createUserScopedStorage(localStorage, userId),
+  );
+  return guard ? { ...guard, userId } : null;
+}
+
+function savePendingOrderGuard(userId, orderId, items) {
+  pendingSavedOrderGuard = { userId, orderId, items };
+  try {
+    saveStoredPendingOrderGuard(
+      createUserScopedStorage(localStorage, userId),
+      orderId,
+      items,
+    );
+    return true;
+  } catch (error) {
+    console.error("주문 중복 방지 정보를 저장하지 못했습니다.", error);
+    return false;
+  }
+}
+
+function clearPendingOrderGuard(userId) {
+  try {
+    removeStoredPendingOrderGuard(
+      createUserScopedStorage(localStorage, userId),
+    );
+    if (pendingSavedOrderGuard?.userId === userId) {
+      pendingSavedOrderGuard = null;
+    }
+    return true;
+  } catch (error) {
+    console.error("주문 중복 방지 정보를 정리하지 못했습니다.", error);
+    return false;
+  }
+}
+
+function getPendingOrderBlockMessage(userId, cart) {
+  let guard;
+  try {
+    guard = readPendingOrderGuard(userId);
+  } catch (error) {
+    console.error("주문 중복 방지 정보를 확인하지 못했습니다.", error);
+    return "이전 주문 확인이 필요합니다. 중복 주문을 막기 위해 주문 내역을 먼저 확인해 주세요.";
+  }
+
+  if (!guard) {
+    return "";
+  }
+
+  if (matchesPendingOrderCart(guard, cart)) {
+    return "이 장바구니는 이미 접수된 주문과 같습니다. 중복 주문을 막기 위해 주문 내역을 확인해 주세요.";
+  }
+
+  return clearPendingOrderGuard(userId)
+    ? ""
+    : "중복 주문 확인 정보를 갱신하지 못했습니다. 주문 내역을 확인한 뒤 다시 시도해 주세요.";
+}
+
 function createCheckoutItem(line) {
   const product = state.productsById.get(line.productId);
   if (!product) {
@@ -1343,6 +1461,7 @@ function createCheckoutItem(line) {
 function renderCheckoutPage() {
   checkoutForm.hidden = true;
   checkoutEmpty.hidden = true;
+  checkoutExistingOrderLink.hidden = true;
   checkoutAccountEmail.textContent = state.user?.email
     ? `계정 이메일: ${state.user.email}`
     : "";
@@ -1356,6 +1475,10 @@ function renderCheckoutPage() {
     checkoutMessage.textContent = "회원 장바구니를 불러오는 중입니다.";
     return;
   }
+  const pendingOrderBlockMessage = getPendingOrderBlockMessage(
+    state.user.id,
+    state.cart,
+  );
   if (!state.cart.length) {
     checkoutMessage.textContent = "";
     checkoutEmpty.hidden = false;
@@ -1369,8 +1492,14 @@ function renderCheckoutPage() {
     checkoutSubtotal.textContent = formatWon(summary.subtotal);
     checkoutShipping.textContent = formatWon(summary.shipping);
     checkoutTotal.textContent = formatWon(summary.payable);
-    checkoutMessage.textContent = "";
     checkoutForm.hidden = false;
+    if (pendingOrderBlockMessage) {
+      checkoutMessage.textContent = pendingOrderBlockMessage;
+      checkoutExistingOrderLink.hidden = false;
+      checkoutSubmit.disabled = true;
+      return;
+    }
+    checkoutMessage.textContent = "";
   } catch (error) {
     console.error("주문서 상품을 표시하지 못했습니다.", error);
     checkoutMessage.textContent =
@@ -1454,27 +1583,27 @@ async function loadOrdersPage(generation) {
   }
 }
 
+function createOrderItemRow(item) {
+  const row = document.createElement("li");
+  row.className = "order-detail-item";
+  const details = document.createElement("div");
+  details.className = "order-item-details";
+  const name = document.createElement("h3");
+  name.textContent = item.productName;
+  const unit = document.createElement("p");
+  unit.textContent = `${formatWon(item.unitPrice)} · ${item.quantity}개`;
+  details.append(name, unit);
+  const amount = document.createElement("strong");
+  amount.textContent = formatWon(item.lineAmount);
+  row.append(details, amount);
+  return row;
+}
+
 function renderOrderDetail(order) {
   orderDetailNumber.textContent = order.orderNumber;
   orderDetailDate.textContent = formatOrderDate(order.createdAt);
   orderDetailStatus.textContent = ORDER_STATUS_LABELS[order.status];
-  orderDetailItems.replaceChildren(
-    ...order.items.map((item) => {
-      const row = document.createElement("li");
-      row.className = "order-detail-item";
-      const details = document.createElement("div");
-      details.className = "order-item-details";
-      const name = document.createElement("h3");
-      name.textContent = item.productName;
-      const unit = document.createElement("p");
-      unit.textContent = `${formatWon(item.unitPrice)} · ${item.quantity}개`;
-      details.append(name, unit);
-      const amount = document.createElement("strong");
-      amount.textContent = formatWon(item.lineAmount);
-      row.append(details, amount);
-      return row;
-    }),
-  );
+  orderDetailItems.replaceChildren(...order.items.map(createOrderItemRow));
   orderDetailSubtotal.textContent = formatWon(order.subtotal);
   orderDetailShipping.textContent = formatWon(order.shippingFee);
   orderDetailTotal.textContent = formatWon(order.totalAmount);
@@ -1494,6 +1623,22 @@ function renderOrderDetail(order) {
     }),
   );
   orderDetailContent.hidden = false;
+}
+
+function renderOrderComplete(order) {
+  orderCompleteNumber.textContent = order.orderNumber;
+  orderCompleteDate.textContent = formatOrderDate(order.createdAt);
+  orderCompletePayment.textContent =
+    ORDER_PAYMENT_LABELS[order.paymentMethod] ??
+    order.paymentMethod ??
+    "결제 수단 정보 없음";
+  orderCompleteStatus.textContent = ORDER_STATUS_LABELS[order.status];
+  orderCompleteItems.replaceChildren(...order.items.map(createOrderItemRow));
+  orderCompleteSubtotal.textContent = formatWon(order.subtotal);
+  orderCompleteShipping.textContent = formatWon(order.shippingFee);
+  orderCompleteTotal.textContent = formatWon(order.totalAmount);
+  orderCompleteMessage.textContent = lastOrderCartClearWarning;
+  orderCompleteContent.hidden = false;
 }
 
 async function loadOrderPage(orderId, generation) {
@@ -1535,14 +1680,12 @@ async function loadOrderCompletePage(orderId, generation) {
     return;
   }
 
+  orderCompleteContent.hidden = true;
   orderCompleteNumber.textContent = "";
-  orderCompleteMessage.textContent = "";
-  if (
-    lastCreatedOrder?.id === orderId &&
-    lastCreatedOrderUserId === userId
-  ) {
-    orderCompleteNumber.textContent = lastCreatedOrder.orderNumber;
-    orderCompleteMessage.textContent = lastOrderCartClearWarning;
+  orderCompleteItems.replaceChildren();
+  if (!orderId) {
+    orderCompleteMessage.textContent =
+      "주문 정보가 없습니다. 주문 내역에서 저장된 주문을 확인해 주세요.";
     return;
   }
 
@@ -1558,16 +1701,15 @@ async function loadOrderCompletePage(orderId, generation) {
     }
     if (!order) {
       orderCompleteMessage.textContent =
-        "주문을 찾을 수 없거나 조회 권한이 없습니다.";
+        "저장된 주문을 확인할 수 없습니다. 주문 내역에서 다시 확인해 주세요.";
       return;
     }
-    orderCompleteNumber.textContent = order.orderNumber;
-    orderCompleteMessage.textContent = "";
+    renderOrderComplete(order);
   } catch (error) {
     console.error("완료된 주문 정보를 불러오지 못했습니다.", error);
     if (generation === orderViewGeneration && state.user?.id === userId) {
       orderCompleteMessage.textContent =
-        "주문 번호를 불러오지 못했습니다. 주문 내역에서 확인해 주세요.";
+        "주문 정보를 불러오지 못했습니다. 주문 내역에서 확인해 주세요.";
     }
   }
 }
