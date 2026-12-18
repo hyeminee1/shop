@@ -11,63 +11,618 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="wordmark" href="#" aria-label="바람상점 홈">바람상점<span>˚</span></a>
-      <nav class="main-nav" aria-label="주요 메뉴">
-        <a href="#products">상품</a>
-        <a href="#about">상점 이야기</a>
+      <button
+        class="menu-toggle"
+        id="menu-toggle"
+        type="button"
+        aria-controls="main-nav"
+        aria-expanded="false"
+        aria-label="메뉴 열기"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <a class="wordmark" href="#home" aria-label="바람상점 홈">바람상점<span>˚</span></a>
+      <nav class="main-nav" id="main-nav" aria-label="주요 메뉴">
+        <a href="#home">HOME</a>
+        <a href="#shop">SHOP</a>
+        <a href="#category/all">CATEGORY</a>
+        <a href="#lifestyle">LIFESTYLE</a>
+        <a href="#new">NEW</a>
+        <a href="#best">BEST</a>
+        <a href="#gift">GIFT</a>
+        <a href="#about">ABOUT</a>
+        <a href="#login" id="auth-nav-link">LOGIN</a>
       </nav>
-      <a class="header-link" href="#products">둘러보기 <span aria-hidden="true">↗</span></a>
+      <div class="header-actions">
+        <button class="header-icon-button" id="search-toggle" type="button" aria-label="상품 검색">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+            <path d="m15.5 15.5 4.2 4.2"></path>
+          </svg>
+        </button>
+        <button
+          class="header-icon-button cart-toggle"
+          id="cart-toggle"
+          type="button"
+          aria-label="장바구니, 0개 상품"
+          aria-haspopup="dialog"
+          aria-controls="cart-dialog"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 4.5h2l2.1 10.1a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 1.9-1.4l1.7-6.1H6.3"></path>
+            <circle cx="10" cy="19.3" r="1"></circle>
+            <circle cx="17.1" cy="19.3" r="1"></circle>
+          </svg>
+          <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+        </button>
+        <button
+          class="header-icon-button wishlist-toggle"
+          id="wishlist-toggle"
+          type="button"
+          aria-label="찜 목록, 0개 상품"
+          aria-controls="wishlist-view"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 8.7c0 5.2-8.2 10.1-8.2 10.1S3.8 13.9 3.8 8.7a4.2 4.2 0 0 1 8.2-1.3 4.2 4.2 0 0 1 8.2 1.3Z"></path>
+          </svg>
+          <span class="wishlist-count" id="wishlist-count" aria-hidden="true">0</span>
+        </button>
+      </div>
     </header>
 
+    <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+      <div class="cart-dialog-heading">
+        <h2 id="cart-title">장바구니</h2>
+        <button class="cart-close" id="cart-close" type="button" aria-label="장바구니 닫기">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="cart-message" id="cart-message" role="status" aria-live="polite"></p>
+      <ul id="cart" class="cart-list"></ul>
+      <p id="summary" class="cart-summary"></p>
+      <a class="cart-page-link" href="#cart">장바구니 페이지로 이동</a>
+    </dialog>
+
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-mark"></span> SMALL THINGS, GOOD DAYS</p>
-          <h1 id="hero-title">바람상점</h1>
-          <p class="hero-description">
-            가벼운 바람처럼,<br>
-            일상에 기분 좋은 순간을 더해요.
-          </p>
-          <a class="button-link" href="#products">오늘의 물건 만나기 <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="sun"></span>
-          <span class="art-leaf art-leaf-one"></span>
-          <span class="art-leaf art-leaf-two"></span>
-          <span class="art-caption">a little breeze<br>for your day</span>
-          <span class="art-orbit"></span>
-        </div>
-        <span class="hero-side-note" aria-hidden="true">MADE FOR SLOW DAYS · 2026</span>
-      </section>
-
-      <section class="products-section" id="products-section" aria-labelledby="products-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">GOOD THINGS, PICKED FOR YOU</p>
-            <h2 id="products-title">오늘의 작은 발견</h2>
+      <section class="page-view home-view" id="home-view" data-page-view="home">
+        <section class="hero" id="home" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-mark"></span> A WARMER EVERYDAY</p>
+            <h1 id="hero-title">당신의 일상에<br>스며드는 작은 취향</h1>
+            <p class="hero-description">
+              평범한 하루를 조금 더 특별하게.<br>
+              당신의 공간과 일상에 어울리는<br>
+              라이프스타일 아이템을 만나보세요.
+            </p>
+            <a class="button-link" href="#shop">SHOP NOW</a>
           </div>
-          <p class="section-note">오래 곁에 두고 싶은<br>다정한 물건들을 모았어요.</p>
+          <div class="hero-image" id="hero-image" role="img" aria-label="따뜻한 실내의 라이프스타일 사진">
+          </div>
+        </section>
+
+        <section class="collection-section" id="category" aria-labelledby="category-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SHOP BY CATEGORY</p>
+              <h2 id="category-title">카테고리별로 둘러보기</h2>
+            </div>
+            <p class="section-note">마음에 드는 카테고리에서<br>오늘의 물건을 찾아보세요.</p>
+          </div>
+          <ul class="collection-grid category-grid" id="category-cards" aria-label="상품 카테고리"></ul>
+        </section>
+
+        <div id="home-lifestyle-slot">
+          <section
+            class="collection-section lifestyle-section"
+            id="lifestyle-section"
+            aria-labelledby="lifestyle-title"
+          >
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">FIND YOUR EVERYDAY</p>
+                <h2 id="lifestyle-title">SHOP BY LIFESTYLE</h2>
+              </div>
+              <p class="section-note">당신의 생활방식에 어울리는<br>아이템을 찾아보세요.</p>
+            </div>
+            <ul
+              class="collection-grid lifestyle-grid"
+              id="lifestyle-cards"
+              aria-label="라이프스타일별 상품"
+            ></ul>
+          </section>
         </div>
-        <label for="search">상품명 검색</label>
-        <input id="search" type="search" autocomplete="off">
-        <button id="reset" type="button">검색 초기화</button>
-        <p id="message" class="product-status" role="status" aria-live="polite">상품을 불러오는 중입니다.</p>
-        <p id="count"></p>
-        <ul id="products" class="products" aria-label="상품 목록"></ul>
-        <h2>장바구니</h2>
-        <ul id="cart"></ul>
-        <p id="summary"></p>
+
+        <section class="products-section home-products" aria-labelledby="products-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">GOOD THINGS, PICKED FOR YOU</p>
+              <h2 id="products-title">오늘의 작은 발견</h2>
+            </div>
+            <p class="section-note">오래 곁에 두고 싶은<br>다정한 물건들을 모았어요.</p>
+          </div>
+          <div id="home-catalog-slot">
+            <section class="catalog-area" id="catalog-area" aria-label="상품 목록">
+              <div class="catalog-tools">
+                <label for="search">상품명 검색</label>
+                <input id="search" type="search" autocomplete="off">
+                <button id="reset" type="button">검색 초기화</button>
+              </div>
+              <p id="route-notice" class="route-notice" hidden></p>
+              <p id="message" class="product-status" role="status" aria-live="polite">
+                상품을 불러오는 중입니다.
+              </p>
+              <p id="count" class="product-count"></p>
+              <ul id="products" class="products" aria-label="상품 목록"></ul>
+            </section>
+          </div>
+        </section>
       </section>
 
-      <section class="about-strip" id="about">
-        <span class="about-star" aria-hidden="true">✳</span>
-        <p>작은 물건 하나가<br><strong>오늘의 기분을 바꿀 수 있으니까.</strong></p>
-        <span class="about-note">WITH CARE, FROM 바람상점</span>
+      <section class="page-view catalog-view" id="shop-view" data-page-view="shop" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">SHOP</p>
+          <h1>전체 상품</h1>
+          <p>바람상점의 물건을 모두 만나보세요.</p>
+        </header>
+        <div class="catalog-slot" id="shop-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="category-view" data-page-view="category" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">CATEGORY</p>
+          <h1 id="category-page-title">전체 상품</h1>
+        </header>
+        <div class="category-layout">
+          <nav class="category-sidebar" id="category-sidebar" aria-label="카테고리 필터">
+            <a href="#category/all" data-category="all">전체 상품</a>
+            <a href="#category/mug" data-category="mug">머그컵</a>
+            <a href="#category/bag" data-category="bag">에코백 및 가방</a>
+            <a href="#category/stationery" data-category="stationery">노트 및 문구</a>
+            <a href="#category/desk" data-category="desk">데스크 소품</a>
+            <a href="#category/living" data-category="living">생활소품</a>
+          </nav>
+          <div class="catalog-slot" id="category-catalog-slot"></div>
+        </div>
+      </section>
+
+      <section class="page-view lifestyle-view" id="lifestyle-view" data-page-view="lifestyle" hidden>
+        <div id="lifestyle-page-slot"></div>
+        <div class="catalog-slot" id="lifestyle-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="new-view" data-page-view="new" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">NEW ARRIVALS</p>
+          <h1>NEW</h1>
+        </header>
+        <div class="catalog-slot" id="new-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="best-view" data-page-view="best" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">EDITOR'S PICK</p>
+          <h1>EDITOR'S PICK</h1>
+        </header>
+        <div class="catalog-slot" id="best-catalog-slot"></div>
+      </section>
+
+      <section class="page-view catalog-view" id="gift-view" data-page-view="gift" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">GIFT FOR YOU</p>
+          <h1>GIFT</h1>
+        </header>
+        <div class="catalog-slot" id="gift-catalog-slot"></div>
+      </section>
+
+      <section class="page-view about-view" id="about-view" data-page-view="about" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">ABOUT</p>
+          <h1>바람상점</h1>
+        </header>
+        <section class="about-strip" id="about">
+          <span class="about-star" aria-hidden="true">✳</span>
+          <p>작은 물건 하나가<br><strong>오늘의 기분을 바꿀 수 있으니까.</strong></p>
+          <span class="about-note">WITH CARE, FROM 바람상점</span>
+        </section>
+      </section>
+
+      <section class="page-view cart-page-view" id="cart-view" data-page-view="cart" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">SHOPPING BAG</p>
+          <h1>장바구니</h1>
+          <p>담은 상품과 수량을 확인하세요.</p>
+        </header>
+        <p class="cart-message" id="cart-page-message" role="status" aria-live="polite"></p>
+        <ul id="cart-page-list" class="cart-list cart-page-list" aria-label="장바구니 상품"></ul>
+        <p id="cart-page-summary" class="cart-summary"></p>
+        <div class="cart-page-actions">
+          <a class="button-link" href="#shop">쇼핑 계속하기</a>
+          <a class="button-link" id="checkout-link" href="#checkout">주문서 작성</a>
+        </div>
+      </section>
+
+      <section class="page-view wishlist-view" id="wishlist-view" data-page-view="wishlist" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">YOUR WISH LIST</p>
+          <h1>찜한 상품</h1>
+          <p>마음에 드는 상품을 모아두었어요.</p>
+        </header>
+        <p class="wishlist-message" id="wishlist-message" role="status" aria-live="polite"></p>
+        <p class="wishlist-empty" id="wishlist-empty" hidden>찜한 상품이 없습니다.</p>
+        <a class="button-link wishlist-shop-link" id="wishlist-shop-link" href="#shop" hidden>상품 둘러보기</a>
+        <ul id="wishlist-products" class="products" aria-label="찜한 상품 목록"></ul>
+      </section>
+
+      <section class="page-view auth-view checkout-view" id="checkout-view" data-page-view="checkout" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">ORDER FORM</p>
+          <h1>주문서 작성</h1>
+          <p>포트폴리오용 가상 주문입니다. 실제 결제는 진행되지 않습니다.</p>
+        </header>
+        <p class="checkout-test-notice">
+          실제 주소와 연락처 대신 테스트 정보를 입력해 주세요. 카드 번호나 결제 비밀번호는 입력하지 않습니다.
+        </p>
+        <p class="checkout-message" id="checkout-message" role="status" aria-live="polite"></p>
+        <div class="checkout-empty" id="checkout-empty" hidden>
+          <p>주문할 장바구니 상품이 없습니다.</p>
+          <a class="button-link" href="#cart">장바구니로 이동</a>
+        </div>
+        <form class="checkout-form" id="checkout-form" novalidate hidden>
+          <div class="checkout-fields">
+            <section class="checkout-section" aria-labelledby="checkout-buyer-heading">
+              <h2 id="checkout-buyer-heading">주문자 정보</h2>
+              <p class="checkout-account-email" id="checkout-account-email"></p>
+              <label for="checkout-buyer-name">주문자 이름</label>
+              <input id="checkout-buyer-name" name="buyer-name" maxlength="100" autocomplete="off" required>
+            </section>
+
+            <section class="checkout-section" aria-labelledby="checkout-delivery-heading">
+              <h2 id="checkout-delivery-heading">가상 배송지</h2>
+              <label for="checkout-recipient-name">받는 사람</label>
+              <input id="checkout-recipient-name" name="recipient-name" maxlength="100" autocomplete="off" required>
+              <label for="checkout-recipient-phone">연락처</label>
+              <input id="checkout-recipient-phone" name="recipient-phone" type="tel" maxlength="32" autocomplete="off" required>
+              <label for="checkout-postal-code">우편번호</label>
+              <input id="checkout-postal-code" name="postal-code" maxlength="20" autocomplete="off" required>
+              <label for="checkout-address-line1">주소</label>
+              <input id="checkout-address-line1" name="address-line1" maxlength="300" autocomplete="off" required>
+              <label for="checkout-address-line2">상세 주소 (선택)</label>
+              <input id="checkout-address-line2" name="address-line2" maxlength="300" autocomplete="off">
+              <label for="checkout-delivery-message">배송 요청 사항 (선택)</label>
+              <textarea id="checkout-delivery-message" name="delivery-message" maxlength="500" rows="3"></textarea>
+            </section>
+
+            <fieldset class="checkout-section checkout-payment-options">
+              <legend>가상 결제 수단</legend>
+              <label>
+                <input type="radio" name="payment-method" value="virtual_card" checked>
+                <span>가상 카드</span>
+              </label>
+              <label>
+                <input type="radio" name="payment-method" value="virtual_transfer">
+                <span>가상 계좌이체</span>
+              </label>
+              <label>
+                <input type="radio" name="payment-method" value="virtual_mobile">
+                <span>가상 휴대폰 결제</span>
+              </label>
+              <p>결제 수단 선택은 화면 연습용이며 실제 결제나 결제 정보 수집은 없습니다.</p>
+            </fieldset>
+          </div>
+
+          <aside class="checkout-summary-panel" aria-labelledby="checkout-summary-title">
+            <h2 id="checkout-summary-title">주문 상품</h2>
+            <ul class="checkout-items" id="checkout-items"></ul>
+            <dl class="checkout-totals">
+              <div><dt>상품 금액</dt><dd id="checkout-subtotal">0원</dd></div>
+              <div><dt>배송비</dt><dd id="checkout-shipping">0원</dd></div>
+              <div class="checkout-total"><dt>총 주문 금액</dt><dd id="checkout-total">0원</dd></div>
+            </dl>
+            <button class="auth-submit" id="checkout-submit" type="submit">
+              가상 결제 완료
+            </button>
+          </aside>
+        </form>
+      </section>
+
+      <section class="page-view orders-view" id="orders-view" data-page-view="orders" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">ORDER HISTORY</p>
+          <h1>주문 내역</h1>
+          <p>로그인한 계정의 가상 주문만 표시됩니다.</p>
+        </header>
+        <p class="orders-message" id="orders-message" role="status" aria-live="polite"></p>
+        <p class="orders-empty" id="orders-empty" hidden>아직 주문 내역이 없습니다.</p>
+        <ul class="order-list" id="orders-list" aria-label="주문 목록"></ul>
+      </section>
+
+      <section class="page-view orders-view" id="order-detail-view" data-page-view="order-detail" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">ORDER DETAILS</p>
+          <h1>주문 상세</h1>
+        </header>
+        <p class="orders-message" id="order-detail-message" role="status" aria-live="polite"></p>
+        <article class="order-detail-card" id="order-detail-content" hidden>
+          <div class="order-detail-heading">
+            <div>
+              <p class="eyebrow">ORDER NUMBER</p>
+              <h2 id="order-detail-number"></h2>
+              <p id="order-detail-date"></p>
+            </div>
+            <span class="order-status-badge" id="order-detail-status"></span>
+          </div>
+          <p class="order-demo-note">
+            배송 상태는 포트폴리오용 가상 정보이며 실제 택배 조회는 제공하지 않습니다.
+          </p>
+          <ol class="order-progress" id="order-progress" aria-label="가상 배송 진행 상태"></ol>
+          <h2 class="order-items-heading">주문 상품</h2>
+          <ul class="order-detail-items" id="order-detail-items"></ul>
+          <dl class="checkout-totals order-detail-totals">
+            <div><dt>상품 금액</dt><dd id="order-detail-subtotal"></dd></div>
+            <div><dt>배송비</dt><dd id="order-detail-shipping"></dd></div>
+            <div class="checkout-total"><dt>총 주문 금액</dt><dd id="order-detail-total"></dd></div>
+          </dl>
+          <a class="button-link" href="#orders">주문 내역으로</a>
+        </article>
+      </section>
+
+      <section class="page-view auth-view order-complete-view" id="order-complete-view" data-page-view="order-complete" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">DEMO ORDER COMPLETE</p>
+          <h1>가상 주문이 완료되었습니다</h1>
+          <p>실제 결제는 발생하지 않았습니다.</p>
+        </header>
+        <div class="order-complete-card">
+          <p>주문 번호</p>
+          <strong id="order-complete-number"></strong>
+          <p class="orders-message" id="order-complete-message" role="status" aria-live="polite"></p>
+          <div class="order-complete-actions">
+            <a class="button-link" href="#orders">주문 내역 확인</a>
+            <a class="auth-secondary" href="#home">쇼핑 계속하기</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view auth-view" id="signup-view" data-page-view="signup" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">JOIN BARAME</p>
+          <h1>회원가입</h1>
+          <p>바람상점과 함께 일상의 작은 취향을 찾아보세요.</p>
+        </header>
+        <p class="auth-config-warning" id="signup-config-warning" role="status"></p>
+        <form class="auth-form" id="signup-form" novalidate>
+          <label for="signup-email">이메일</label>
+          <input id="signup-email" type="email" autocomplete="email" required>
+          <label for="signup-password">비밀번호</label>
+          <input
+            id="signup-password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <label for="signup-password-confirm">비밀번호 확인</label>
+          <input
+            id="signup-password-confirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <p class="auth-message" id="signup-message" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">회원가입</button>
+          <p class="auth-alternate">이미 계정이 있나요? <a href="#login">로그인</a></p>
+        </form>
+      </section>
+
+      <section class="page-view auth-view" id="login-view" data-page-view="login" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">WELCOME BACK</p>
+          <h1>로그인</h1>
+          <p>계정에 로그인해 바람상점의 상품을 둘러보세요.</p>
+        </header>
+        <p class="auth-config-warning" id="login-config-warning" role="status"></p>
+        <form class="auth-form" id="login-form" novalidate>
+          <label for="login-email">이메일</label>
+          <input id="login-email" type="email" autocomplete="email" required>
+          <label for="login-password">비밀번호</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+          <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">로그인</button>
+          <button class="auth-secondary" id="password-reset-button" type="button">
+            비밀번호 재설정 이메일 보내기
+          </button>
+          <p class="auth-alternate">아직 계정이 없나요? <a href="#signup">회원가입</a></p>
+        </form>
+      </section>
+
+      <section
+        class="page-view auth-view"
+        id="reset-password-view"
+        data-page-view="reset-password"
+        hidden
+      >
+        <header class="page-heading">
+          <p class="eyebrow">RESET PASSWORD</p>
+          <h1>새 비밀번호 설정</h1>
+          <p>이메일로 받은 링크를 통해 새 비밀번호를 등록하세요.</p>
+        </header>
+        <p class="auth-config-warning" id="reset-config-warning" role="status"></p>
+        <form class="auth-form" id="reset-password-form" novalidate>
+          <label for="reset-password">새 비밀번호</label>
+          <input
+            id="reset-password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <label for="reset-password-confirm">새 비밀번호 확인</label>
+          <input
+            id="reset-password-confirm"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+          <p
+            class="auth-message"
+            id="reset-password-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <button class="auth-submit" type="submit">비밀번호 변경</button>
+        </form>
+      </section>
+
+      <section class="page-view auth-view" id="account-view" data-page-view="account" hidden>
+        <header class="page-heading">
+          <p class="eyebrow">MY BARAME</p>
+          <h1>마이페이지</h1>
+          <p>바람상점에서의 나의 쇼핑 정보를 확인하세요.</p>
+        </header>
+        <div class="account-panel">
+          <section class="account-member-card" aria-labelledby="account-member-title">
+            <div class="account-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path>
+              </svg>
+            </div>
+            <div class="account-member-details">
+              <p class="eyebrow" id="account-member-title">MY ACCOUNT</p>
+              <p class="account-email" id="account-email"></p>
+              <p class="account-joined">
+                가입일 <time id="account-created-at"></time>
+              </p>
+            </div>
+            <div class="account-member-actions">
+              <button
+                class="auth-secondary"
+                id="account-password-reset-button"
+                type="button"
+              >
+                비밀번호 재설정
+              </button>
+              <button class="auth-secondary" id="signout-button" type="button">
+                로그아웃
+              </button>
+            </div>
+          </section>
+
+          <section class="account-dashboard-section" aria-labelledby="account-shopping-title">
+            <header class="account-section-heading">
+              <p class="eyebrow">MY SHOPPING</p>
+              <h2 id="account-shopping-title">나의 쇼핑</h2>
+            </header>
+            <div class="account-card-grid">
+              <a class="account-feature-card" href="#cart">
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3.5 4.5h2l2.1 10.1a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 1.9-1.4l1.7-6.1H6.3"></path>
+                    <circle cx="10" cy="19.3" r="1"></circle>
+                    <circle cx="17.1" cy="19.3" r="1"></circle>
+                  </svg>
+                </span>
+                <span class="account-card-title">장바구니</span>
+                <span class="account-card-count">
+                  <strong id="account-cart-count">—</strong>개 상품
+                </span>
+                <span class="account-card-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="account-feature-card" href="#wishlist">
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M20.2 8.7c0 5.2-8.2 10.1-8.2 10.1S3.8 13.9 3.8 8.7a4.2 4.2 0 0 1 8.2-1.3 4.2 4.2 0 0 1 8.2 1.3Z"></path>
+                  </svg>
+                </span>
+                <span class="account-card-title">찜한 상품</span>
+                <span class="account-card-count">
+                  <strong id="account-wishlist-count">—</strong>개 상품
+                </span>
+                <span class="account-card-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="account-dashboard-section" aria-labelledby="account-orders-title">
+            <header class="account-section-heading">
+              <p class="eyebrow">ORDER CARE</p>
+              <h2 id="account-orders-title">주문 관리</h2>
+            </header>
+            <div class="account-card-grid">
+              <a class="account-feature-card" href="#orders">
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 3.8h8l4 4V20H6z"></path>
+                    <path d="M14 3.8V8h4M9 12h6M9 15.5h6"></path>
+                  </svg>
+                </span>
+                <span class="account-card-title">주문 내역</span>
+                <span class="account-card-status">주문 확인</span>
+                <span class="account-card-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="account-feature-card" href="#orders">
+                <span class="account-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"></path>
+                    <circle cx="7" cy="19" r="1.5"></circle>
+                    <circle cx="18" cy="19" r="1.5"></circle>
+                  </svg>
+                </span>
+                <span class="account-card-title">배송 조회</span>
+                <span class="account-card-status">가상 배송 상태</span>
+                <span class="account-card-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+
+          <p class="auth-message" id="account-message" role="status" aria-live="polite"></p>
+          <button class="auth-secondary account-retry-button" id="shopping-data-retry-button" type="button" hidden>
+            회원 데이터를 다시 불러오기
+          </button>
+          <section
+            class="local-data-migration"
+            id="local-data-migration"
+            aria-labelledby="local-data-migration-title"
+            hidden
+          >
+            <h2 id="local-data-migration-title">이전 데이터 가져오기</h2>
+            <p>
+              선택한 데이터만 현재 계정에 병합합니다. Supabase에 이미 있는 상품은
+              기존 수량을 유지하며, 원본 localStorage 데이터는 삭제하지 않습니다.
+            </p>
+            <label id="member-migration-option" hidden>
+              <input id="member-migration-checkbox" type="checkbox">
+              <span id="member-migration-description"></span>
+            </label>
+            <label id="guest-migration-option" hidden>
+              <input id="guest-migration-checkbox" type="checkbox">
+              <span id="guest-migration-description"></span>
+            </label>
+            <p
+              class="migration-message"
+              id="migration-message"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <div class="migration-actions">
+              <button class="auth-submit" id="migrate-data-button" type="button" disabled>
+                선택한 데이터 가져오기
+              </button>
+              <button class="auth-secondary" id="dismiss-migration-button" type="button">
+                이전하지 않기
+              </button>
+            </div>
+          </section>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <a class="wordmark footer-wordmark" href="#">바람상점<span>˚</span></a>
+      <a class="wordmark footer-wordmark" href="#home">바람상점<span>˚</span></a>
       <p>당신의 일상에 작은 바람을.</p>
       <span>© 2026 BARAME STORE</span>
     </footer>
