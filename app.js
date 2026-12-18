@@ -1,4 +1,8 @@
-import { filterProducts, filterProductsByIds } from "./search.js";
+import {
+  filterProducts,
+  filterProductsByCategory,
+  filterProductsByLifestyle,
+} from "./search.js";
 import {
   addItem,
   removeItem,
@@ -193,31 +197,26 @@ const categoryCollections = [
     slug: "mug",
     title: "머그컵",
     description: "머그컵과 컵 관련 상품을 만나보세요.",
-    productIds: ["P01"],
   },
   {
     slug: "bag",
     title: "에코백 및 가방",
     description: "가볍게 함께하기 좋은 가방을 둘러보세요.",
-    productIds: ["P02"],
   },
   {
     slug: "stationery",
     title: "노트 및 문구",
     description: "기록하는 시간을 위한 노트와 문구입니다.",
-    productIds: ["P03"],
   },
   {
     slug: "desk",
     title: "데스크 소품",
     description: "책상 위에 둘 소품을 준비하고 있습니다.",
-    productIds: [],
   },
   {
     slug: "living",
     title: "생활소품",
     description: "일상에 필요한 생활소품을 준비하고 있습니다.",
-    productIds: [],
   },
 ];
 
@@ -226,16 +225,13 @@ const lifestyleCollections = [
     slug: "single",
     title: "1인 가구",
     description: "작은 공간에서도 편리하게 사용하는 생활소품",
-    productIds: ["P01", "P03"],
     imagePath: "images/lifestyle-single.png",
     imageAlt: "작은 원룸의 정돈된 책상과 생활소품",
-    pendingNote: "데스크 소품은 상품 준비 중입니다.",
   },
   {
     slug: "student",
     title: "대학생",
     description: "공부와 캠퍼스 생활에 필요한 실용적인 아이템",
-    productIds: ["P03", "P02"],
     imagePath: "images/lifestyle-student.png",
     imageAlt: "캠퍼스 생활에 어울리는 노트와 에코백",
   },
@@ -243,19 +239,15 @@ const lifestyleCollections = [
     slug: "office",
     title: "직장인",
     description: "업무 공간과 출퇴근 일상을 위한 아이템",
-    productIds: ["P01", "P02"],
     imagePath: "images/lifestyle-office.png",
     imageAlt: "노트북, 머그컵, 문구가 놓인 업무 공간",
-    pendingNote: "데스크 소품은 상품 준비 중입니다.",
   },
   {
     slug: "home-cafe",
     title: "홈카페",
     description: "집에서도 특별한 시간을 즐기기 위한 아이템",
-    productIds: ["P01"],
     imagePath: "images/lifestyle-homecafe.jpg",
     imageAlt: "햇살이 들어오는 테이블과 커피잔",
-    pendingNote: "컵받침과 트레이는 상품 준비 중입니다.",
   },
 ];
 
@@ -1105,6 +1097,17 @@ function createProductCard(product, includeId = true) {
   if (product.image) {
     const image = document.createElement("img");
     image.className = "product-image";
+    image.addEventListener(
+      "error",
+      () => {
+        const illustration = document.createElement("span");
+        illustration.className = "product-illustration";
+        illustration.textContent = artwork.icon ?? "✳";
+        illustration.setAttribute("aria-hidden", "true");
+        image.replaceWith(illustration);
+      },
+      { once: true },
+    );
     image.src = new URL(product.image, import.meta.url).href;
     image.alt = `${product.name} 상품 사진`;
     art.append(image);
@@ -1699,10 +1702,7 @@ function renderProducts(products) {
   count.textContent = `상품 ${products.length}개`;
 }
 
-function createCollectionCard(collection, productsById, type) {
-  const products = collection.productIds
-    .map((productId) => productsById.get(productId))
-    .filter(Boolean);
+function createCollectionCard(collection, products, type) {
   const card = document.createElement("li");
   card.className = `collection-card ${type}-card`;
 
@@ -1748,11 +1748,19 @@ function createCollectionCard(collection, productsById, type) {
   if (products.length) {
     const productList = document.createElement("ul");
     productList.className = "collection-products";
-    for (const product of products) {
+    const previewProducts = products.slice(0, 3);
+    for (const product of previewProducts) {
       const item = document.createElement("li");
       const name = document.createElement("span");
       name.textContent = product.name;
       item.append(name);
+      productList.append(item);
+    }
+    if (products.length > previewProducts.length) {
+      const item = document.createElement("li");
+      const remaining = document.createElement("span");
+      remaining.textContent = `+${products.length - previewProducts.length}개`;
+      item.append(remaining);
       productList.append(item);
     }
     content.append(productList);
@@ -1784,18 +1792,25 @@ function createCollectionCard(collection, productsById, type) {
 }
 
 function renderCollections(products) {
-  const productsById = new Map(products.map((product) => [product.id, product]));
   const categoryCards = document.querySelector("#category-cards");
   const lifestyleCards = document.querySelector("#lifestyle-cards");
 
   categoryCards.replaceChildren(
     ...categoryCollections.map((collection) =>
-      createCollectionCard(collection, productsById, "category"),
+      createCollectionCard(
+        collection,
+        filterProductsByCategory(products, collection.slug),
+        "category",
+      ),
     ),
   );
   lifestyleCards.replaceChildren(
     ...lifestyleCollections.map((collection) =>
-      createCollectionCard(collection, productsById, "lifestyle"),
+      createCollectionCard(
+        collection,
+        filterProductsByLifestyle(products, collection.slug),
+        "lifestyle",
+      ),
     ),
   );
 }
@@ -1906,7 +1921,7 @@ function getRouteProducts() {
       (collection) => collection.slug === currentRoute.slug,
     );
     return category
-      ? filterProductsByIds(state.products, category.productIds)
+      ? filterProductsByCategory(state.products, category.slug)
       : state.products;
   }
 
@@ -1915,7 +1930,7 @@ function getRouteProducts() {
       (collection) => collection.slug === currentRoute.slug,
     );
     return lifestyle
-      ? filterProductsByIds(state.products, lifestyle.productIds)
+      ? filterProductsByLifestyle(state.products, lifestyle.slug)
       : state.products;
   }
 

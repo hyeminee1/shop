@@ -17,3 +17,11 @@ export function filterProductsByIds(products, productIds) {
   const allowedIds = new Set(productIds);
   return products.filter((product) => allowedIds.has(product.id));
 }
+
+export function filterProductsByCategory(products, category) {
+  return products.filter((product) => product.category === category);
+}
+
+export function filterProductsByLifestyle(products, lifestyle) {
+  return products.filter((product) => product.lifestyles?.includes(lifestyle));
+}

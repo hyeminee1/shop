@@ -1,5 +1,282 @@
 [
-  { "id": "P01", "name": "머그컵", "price": 12000, "image": "./images/mug_photo.jpg" },
-  { "id": "P02", "name": "에코백", "price": 18000, "image": "./images/pouch_photo.jpg" },
-  { "id": "P03", "name": "노트", "price": 5000, "image": "./images/note_photo.jpg" }
+  {
+    "id": "P01",
+    "name": "머그컵",
+    "price": 12000,
+    "image": "./images/mug_photo.jpg",
+    "category": "mug",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P02",
+    "name": "에코백",
+    "price": 18000,
+    "image": "./images/pouch_photo.jpg",
+    "category": "bag",
+    "lifestyles": ["student", "office"]
+  },
+  {
+    "id": "P03",
+    "name": "노트",
+    "price": 5000,
+    "image": "./images/note_photo.jpg",
+    "category": "stationery",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P04",
+    "name": "크림색 머그컵",
+    "price": 11500,
+    "image": "./images/mug_1.jpg",
+    "category": "mug",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P05",
+    "name": "베이지 머그컵",
+    "price": 12500,
+    "image": "./images/mug_2.jpg",
+    "category": "mug",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P06",
+    "name": "브라운 머그컵",
+    "price": 13000,
+    "image": "./images/mug_3.jpg",
+    "category": "mug",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P07",
+    "name": "물결 무늬 화이트 머그컵",
+    "price": 14500,
+    "image": "./images/mug_4.jpg",
+    "category": "mug",
+    "lifestyles": ["home-cafe"]
+  },
+  {
+    "id": "P08",
+    "name": "아이보리 머그컵",
+    "price": 10500,
+    "image": "./images/mug_5.jpg",
+    "category": "mug",
+    "lifestyles": ["home-cafe"]
+  },
+  {
+    "id": "P09",
+    "name": "네이비 머그컵",
+    "price": 15000,
+    "image": "./images/mug_6.jpg",
+    "category": "mug",
+    "lifestyles": ["office"]
+  },
+  {
+    "id": "P10",
+    "name": "그린 머그컵",
+    "price": 9500,
+    "image": "./images/mug_7.jpg",
+    "category": "mug",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P11",
+    "name": "옐로우 머그컵",
+    "price": 12000,
+    "image": "./images/mug_8.jpg",
+    "category": "mug",
+    "lifestyles": ["single", "student"]
+  },
+  {
+    "id": "P12",
+    "name": "내추럴 토트 에코백",
+    "price": 7500,
+    "image": "./images/bag_1.jpg",
+    "category": "bag",
+    "lifestyles": ["single", "student"]
+  },
+  {
+    "id": "P13",
+    "name": "베이지 숄더백",
+    "price": 24500,
+    "image": "./images/bag_2.jpg",
+    "category": "bag",
+    "lifestyles": ["student", "office"]
+  },
+  {
+    "id": "P14",
+    "name": "블랙 토트 에코백",
+    "price": 8000,
+    "image": "./images/bag_3.jpg",
+    "category": "bag",
+    "lifestyles": ["student", "office"]
+  },
+  {
+    "id": "P15",
+    "name": "코듀로이 미니백",
+    "price": 29500,
+    "image": "./images/bag_4.jpg",
+    "category": "bag",
+    "lifestyles": ["student"]
+  },
+  {
+    "id": "P16",
+    "name": "베이지 크로스백",
+    "price": 26000,
+    "image": "./images/bag_5.jpg",
+    "category": "bag",
+    "lifestyles": ["student", "office"]
+  },
+  {
+    "id": "P17",
+    "name": "그린 토트 에코백",
+    "price": 8500,
+    "image": "./images/bag_6.jpg",
+    "category": "bag",
+    "lifestyles": ["student"]
+  },
+  {
+    "id": "P18",
+    "name": "아이보리 노트",
+    "price": 4500,
+    "image": "./images/note_1.jpg",
+    "category": "stationery",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P19",
+    "name": "밴드 베이지 노트",
+    "price": 5500,
+    "image": "./images/note_2.jpg",
+    "category": "stationery",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P20",
+    "name": "블루 스프링 노트",
+    "price": 3500,
+    "image": "./images/note_3.jpg",
+    "category": "stationery",
+    "lifestyles": ["student"]
+  },
+  {
+    "id": "P21",
+    "name": "그린 노트",
+    "price": 6500,
+    "image": "./images/note_4.jpg",
+    "category": "stationery",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P22",
+    "name": "블랙 볼펜",
+    "price": 3500,
+    "image": "./images/desk_ 1.jpg",
+    "category": "desk",
+    "lifestyles": ["student", "office"]
+  },
+  {
+    "id": "P23",
+    "name": "베이지 필통",
+    "price": 5000,
+    "image": "./images/desk_ 2.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P24",
+    "name": "원통형 펜꽂이",
+    "price": 4500,
+    "image": "./images/desk_ 3.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P25",
+    "name": "우드 데스크 트레이",
+    "price": 6500,
+    "image": "./images/desk_ 4.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P26",
+    "name": "칸막이 데스크 정리함",
+    "price": 9500,
+    "image": "./images/desk_ 5.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P27",
+    "name": "화이트 데스크 거치대",
+    "price": 7000,
+    "image": "./images/desk_ 6.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "student", "office"]
+  },
+  {
+    "id": "P28",
+    "name": "그린 케이블 정리 홀더",
+    "price": 2500,
+    "image": "./images/desk_ 7.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P29",
+    "name": "라운드 탁상시계",
+    "price": 8500,
+    "image": "./images/desk_ 8.jpg",
+    "category": "desk",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P30",
+    "name": "세라믹 화병",
+    "price": 12500,
+    "image": "./images/life_ 1.jpg",
+    "category": "living",
+    "lifestyles": ["single", "home-cafe"]
+  },
+  {
+    "id": "P31",
+    "name": "패브릭 티슈 케이스",
+    "price": 9500,
+    "image": "./images/life_ 2.jpg",
+    "category": "living",
+    "lifestyles": ["single", "office"]
+  },
+  {
+    "id": "P32",
+    "name": "우드 코스터",
+    "price": 5500,
+    "image": "./images/life_ 3.jpg",
+    "category": "living",
+    "lifestyles": ["single"]
+  },
+  {
+    "id": "P33",
+    "name": "아이보리 타원 트레이",
+    "price": 6500,
+    "image": "./images/life_ 4.jpg",
+    "category": "living",
+    "lifestyles": ["single"]
+  },
+  {
+    "id": "P34",
+    "name": "그린 수납 바구니",
+    "price": 14500,
+    "image": "./images/life_ 5.jpg",
+    "category": "living",
+    "lifestyles": ["single"]
+  },
+  {
+    "id": "P35",
+    "name": "우드 장식 오브제",
+    "price": 17500,
+    "image": "./images/life_ 6.jpg",
+    "category": "living",
+    "lifestyles": ["single", "home-cafe"]
+  }
 ]
