@@ -138,6 +138,23 @@ test("RPC 오류는 주문 성공으로 처리하지 않고 호출자에게 전�
   );
 });
 
+test("주문 ID가 없는 RPC 응답은 성공으로 처리하지 않음", async () => {
+  const client = createMockClient({
+    rpcResponse: {
+      data: {
+        created_order_id: "",
+        created_order_number: "BS-20261217-1234567890ABCDEF",
+      },
+      error: null,
+    },
+  });
+
+  await assert.rejects(
+    createOrderService(client).createDemoOrder(payload),
+    TypeError,
+  );
+});
+
 test("주문 목록은 현재 회원 조건으로 조회하고 금액과 상품 스냅샷을 정규화", async () => {
   const client = createMockClient({
     tableResponses: { orders: { data: [orderRow], error: null } },
@@ -167,6 +184,15 @@ test("주문 상세 조회는 회원 ID와 주문 ID를 함께 제한", async ()
   const order = await createOrderService(client).getOrder("user-1", "order-1");
 
   assert.equal(order.orderNumber, orderRow.order_number);
+  assert.equal(order.createdAt, orderRow.created_at);
+  assert.equal(order.paymentMethod, "virtual_card");
+  assert.equal(order.status, "received");
+  assert.equal(order.subtotal, 24000);
+  assert.equal(order.shippingFee, 3000);
+  assert.equal(order.totalAmount, 27000);
+  assert.equal(order.items[0].productName, "머그컵");
+  assert.equal(order.items[0].quantity, 2);
+  assert.equal(order.items[0].lineAmount, 24000);
   assert.deepEqual(
     client.calls[0].operations.filter(([name]) => name === "eq"),
     [

@@ -920,6 +920,17 @@ a {
   display: none;
 }
 
+.checkout-existing-order-link {
+  display: table;
+  margin: 0 auto 18px;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.checkout-existing-order-link[hidden] {
+  display: none;
+}
+
 .checkout-empty,
 .orders-empty {
   margin: 36px auto;
@@ -1126,6 +1137,11 @@ a {
   width: 100%;
 }
 
+.checkout-summary-panel .auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .orders-view {
   max-width: 1200px;
   margin: 0 auto;
@@ -1268,18 +1284,92 @@ a {
 
 .order-complete-card {
   text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 3px;
 }
 
-.order-complete-card > p:first-child {
+.order-complete-heading {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-complete-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #edf2eb;
+  color: var(--green);
+  font-size: 28px;
+}
+
+.order-complete-heading .eyebrow {
   margin: 0 0 8px;
+}
+
+.order-complete-heading h1 {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -1px;
+}
+
+.order-complete-heading > p:not(.eyebrow) {
+  margin: 6px 0 0;
   color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.order-complete-heading .order-complete-note {
+  margin-top: 12px;
+  font-size: 11px;
+}
+
+.order-complete-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 20px 0 26px;
+  text-align: left;
+}
+
+.order-complete-info > div {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
 
-.order-complete-card > strong {
-  color: var(--green);
-  font-size: 20px;
+.order-complete-info dt {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.order-complete-info dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
   overflow-wrap: anywhere;
+}
+
+.order-complete-card > .order-items-heading {
+  text-align: left;
+}
+
+.order-complete-card > .order-detail-items {
+  text-align: left;
+}
+
+.order-complete-card .order-detail-totals {
+  text-align: left;
 }
 
 .order-complete-actions {
@@ -2028,6 +2118,10 @@ a.account-feature-card:hover {
     position: static;
   }
 
+  .order-complete-card {
+    padding: 20px;
+  }
+
   .account-member-card {
     grid-template-columns: 50px minmax(0, 1fr);
     gap: 14px;
@@ -2102,6 +2196,10 @@ a.account-feature-card:hover {
 @media (max-width: 520px) {
   .site-header .wordmark {
     font-size: 18px;
+  }
+
+  .order-complete-info {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .account-member-card {

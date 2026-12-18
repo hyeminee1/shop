@@ -2,6 +2,7 @@ import { isValidQuantity } from "./cart.js";
 
 export const STORAGE_KEY = "baram-cart";
 export const WISHLIST_STORAGE_KEY = "baram-wishlist";
+export const PENDING_ORDER_KEY = "baram-pending-order-cart";
 
 export function createUserScopedStorage(storage, userId) {
   if (typeof userId !== "string" || !userId.trim()) {
@@ -16,7 +17,70 @@ export function createUserScopedStorage(storage, userId) {
     setItem(key, value) {
       storage.setItem(`${key}${suffix}`, value);
     },
+    removeItem(key) {
+      storage.removeItem(`${key}${suffix}`);
+    },
   };
+}
+
+export function savePendingOrderGuard(storage, orderId, items) {
+  if (
+    typeof orderId !== "string" ||
+    !orderId ||
+    !Array.isArray(items) ||
+    items.some(
+      (item) =>
+        !item ||
+        typeof item.productId !== "string" ||
+        !item.productId ||
+        !isValidQuantity(item.quantity),
+    )
+  ) {
+    throw new TypeError("주문 중복 방지 정보가 올바르지 않습니다.");
+  }
+
+  storage.setItem(PENDING_ORDER_KEY, JSON.stringify({ orderId, items }));
+}
+
+export function loadPendingOrderGuard(storage) {
+  const saved = storage.getItem(PENDING_ORDER_KEY);
+  if (!saved) {
+    return null;
+  }
+
+  const guard = JSON.parse(saved);
+  if (
+    !guard ||
+    typeof guard.orderId !== "string" ||
+    !guard.orderId ||
+    !Array.isArray(guard.items) ||
+    guard.items.some(
+      (item) =>
+        !item ||
+        typeof item.productId !== "string" ||
+        !item.productId ||
+        !isValidQuantity(item.quantity),
+    )
+  ) {
+    throw new TypeError("저장된 주문 중복 확인 정보가 올바르지 않습니다.");
+  }
+
+  return guard;
+}
+
+export function removePendingOrderGuard(storage) {
+  storage.removeItem(PENDING_ORDER_KEY);
+}
+
+export function matchesPendingOrderCart(guard, cart) {
+  return (
+    guard.items.length === cart.length &&
+    guard.items.every(
+      (item, index) =>
+        item.productId === cart[index].productId &&
+        item.quantity === cart[index].quantity,
+    )
+  );
 }
 
 export function saveCart(storage, cart) {
